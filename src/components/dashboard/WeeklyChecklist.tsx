@@ -13,7 +13,8 @@ interface WeeklyChecklistProps {
   onToggleDay: (hobbyId: string, date: Date, completed: boolean) => void;
 }
 
-const WEEKDAYS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const WEEKDAYS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+const WEEKDAYS_FULL = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 
 export function WeeklyChecklist({ hobbies, sessions, onToggleDay }: WeeklyChecklistProps) {
   const [weekOffset, setWeekOffset] = useState(0);
@@ -48,60 +49,60 @@ export function WeeklyChecklist({ hobbies, sessions, onToggleDay }: WeeklyCheckl
   };
 
   return (
-    <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="font-display text-lg">Acompanhamento Semanal</CardTitle>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              onClick={() => setWeekOffset((prev) => prev - 1)}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="text-sm text-muted-foreground min-w-[120px] text-center">
-              {getWeekLabel()}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8"
-              onClick={() => setWeekOffset((prev) => prev + 1)}
-              disabled={weekOffset >= 0}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
+    <div className="space-y-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <h2 className="text-lg font-medium text-foreground">Acompanhamento Semanal</h2>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            onClick={() => setWeekOffset((prev) => prev - 1)}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="text-sm text-muted-foreground min-w-[100px] text-center">
+            {getWeekLabel()}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7"
+            onClick={() => setWeekOffset((prev) => prev + 1)}
+            disabled={weekOffset >= 0}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
         </div>
-      </CardHeader>
-      <CardContent>
+      </div>
+      <Card className="border-border/50 bg-card/50 backdrop-blur-sm">
+      <CardContent className="p-3 sm:p-6">
         {activeHobbies.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-8">
+          <p className="text-sm text-muted-foreground text-center py-6">
             Nenhum hobby ativo. Adicione hobbies para começar a acompanhar.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0">
             <table className="w-full">
               <thead>
                 <tr>
-                  <th className="text-left text-sm font-medium text-muted-foreground pb-3 pr-4 min-w-[140px]">
+                  <th className="text-left text-xs sm:text-sm font-medium text-muted-foreground pb-2 pr-2 sm:pr-4">
                     Hobby
                   </th>
                   {weekDays.map((day, i) => (
                     <th
                       key={i}
                       className={cn(
-                        'text-center text-xs font-medium pb-3 px-1 min-w-[44px]',
+                        'text-center text-[10px] sm:text-xs font-medium pb-2 px-0.5 sm:px-1',
                         isToday(day) ? 'text-primary' : 'text-muted-foreground'
                       )}
                     >
                       <div className="flex flex-col items-center gap-0.5">
-                        <span>{WEEKDAYS[i]}</span>
+                        <span className="sm:hidden">{WEEKDAYS[i]}</span>
+                        <span className="hidden sm:inline">{WEEKDAYS_FULL[i]}</span>
                         <span
                           className={cn(
-                            'w-6 h-6 rounded-full flex items-center justify-center text-[11px]',
+                            'w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[10px] sm:text-[11px]',
                             isToday(day) && 'bg-primary text-primary-foreground font-semibold'
                           )}
                         >
@@ -115,10 +116,10 @@ export function WeeklyChecklist({ hobbies, sessions, onToggleDay }: WeeklyCheckl
               <tbody>
                 {activeHobbies.map((hobby) => (
                   <tr key={hobby.id} className="border-t border-border/30">
-                    <td className="py-3 pr-4">
-                      <div className="flex items-center gap-2">
-                        <span className="text-lg">{hobby.icon}</span>
-                        <span className="text-sm font-medium truncate max-w-[120px]">
+                    <td className="py-2 sm:py-3 pr-2 sm:pr-4">
+                      <div className="flex items-center gap-1.5 sm:gap-2">
+                        <span className="text-sm sm:text-lg hidden sm:inline">{hobby.icon}</span>
+                        <span className="text-xs sm:text-sm font-medium truncate max-w-[80px] sm:max-w-[120px]">
                           {hobby.name}
                         </span>
                       </div>
@@ -128,12 +129,12 @@ export function WeeklyChecklist({ hobbies, sessions, onToggleDay }: WeeklyCheckl
                       const future = isFuture(day);
                       
                       return (
-                        <td key={i} className="py-3 px-1">
+                        <td key={i} className="py-2 sm:py-3 px-0.5 sm:px-1">
                           <button
                             onClick={() => !future && handleToggle(hobby.id, day)}
                             disabled={future}
                             className={cn(
-                              'w-9 h-9 rounded-lg flex items-center justify-center transition-all duration-200 mx-auto',
+                              'w-7 h-7 sm:w-9 sm:h-9 rounded-md sm:rounded-lg flex items-center justify-center transition-all duration-200 mx-auto',
                               completed
                                 ? 'bg-primary/20 text-primary border-2 border-primary shadow-sm'
                                 : future
@@ -142,7 +143,7 @@ export function WeeklyChecklist({ hobbies, sessions, onToggleDay }: WeeklyCheckl
                               isToday(day) && !completed && !future && 'ring-2 ring-primary/30 ring-offset-1 ring-offset-background'
                             )}
                           >
-                            {completed && <Check className="h-4 w-4 stroke-[3]" />}
+                            {completed && <Check className="h-3 w-3 sm:h-4 sm:w-4 stroke-[3]" />}
                           </button>
                         </td>
                       );
@@ -155,5 +156,6 @@ export function WeeklyChecklist({ hobbies, sessions, onToggleDay }: WeeklyCheckl
         )}
       </CardContent>
     </Card>
+    </div>
   );
 }

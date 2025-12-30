@@ -9,8 +9,10 @@ import { StatsCard } from '@/components/dashboard/StatsCard';
 import { WeeklyOverview } from '@/components/dashboard/WeeklyOverview';
 import { RecentActivity } from '@/components/dashboard/RecentActivity';
 import { EmptyState } from '@/components/dashboard/EmptyState';
-import { Clock, Target, Flame, Layers } from 'lucide-react';
+import { WeeklyChecklist } from '@/components/dashboard/WeeklyChecklist';
+import { Clock, Target, Flame, Layers, LayoutGrid, CalendarCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const Index = () => {
   const { toast } = useToast();
@@ -22,6 +24,7 @@ const Index = () => {
     updateHobby,
     deleteHobby,
     addSession,
+    deleteSessionsByDay,
     getHobbyStats,
     getStreak,
     getTotalStats,
@@ -99,6 +102,29 @@ const Index = () => {
     setSelectedHobbyId(null);
   };
 
+  const handleToggleDay = (hobbyId: string, date: Date, completed: boolean) => {
+    if (completed) {
+      // Add a quick session (30 min default)
+      addSession({
+        hobbyId,
+        date,
+        durationMinutes: 30,
+        sessionType: 'deep-focus',
+      });
+      toast({
+        title: 'Atividade marcada! ✓',
+        description: 'Sessão de 30 min registrada.',
+      });
+    } else {
+      // Remove sessions from that day
+      deleteSessionsByDay(hobbyId, date);
+      toast({
+        title: 'Atividade desmarcada',
+        description: 'Registro removido.',
+      });
+    }
+  };
+
   const longestStreak = hobbies.reduce((max, hobby) => {
     const streak = getStreak(hobby.id);
     return streak > max ? streak : max;
@@ -129,75 +155,94 @@ const Index = () => {
         {hobbies.length === 0 ? (
           <EmptyState onAddHobby={() => setHobbyFormOpen(true)} />
         ) : (
-          <>
-            {/* Stats Grid */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-in">
-              <StatsCard
-                title="Tempo Total"
-                value={formatTotalTime(stats.totalMinutes)}
-                subtitle="esta semana"
-                icon={<Clock className="h-5 w-5" />}
-              />
-              <StatsCard
-                title="Sessões"
-                value={stats.totalSessions}
-                subtitle="registradas"
-                icon={<Target className="h-5 w-5" />}
-              />
-              <StatsCard
-                title="Maior Streak"
-                value={`${longestStreak} dias`}
-                subtitle="consecutivos"
-                icon={<Flame className="h-5 w-5" />}
-              />
-              <StatsCard
-                title="Hobbies Ativos"
-                value={stats.activeHobbies}
-                subtitle={`de ${hobbies.length} total`}
-                icon={<Layers className="h-5 w-5" />}
-              />
-            </div>
+          <Tabs defaultValue="checklist" className="space-y-6">
+            <TabsList className="bg-muted/50">
+              <TabsTrigger value="checklist" className="gap-2">
+                <CalendarCheck className="h-4 w-4" />
+                Acompanhamento
+              </TabsTrigger>
+              <TabsTrigger value="dashboard" className="gap-2">
+                <LayoutGrid className="h-4 w-4" />
+                Dashboard
+              </TabsTrigger>
+            </TabsList>
 
-            {/* Weekly Overview & Recent Activity */}
-            <div className="grid lg:grid-cols-2 gap-6">
-              <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
-                <WeeklyOverview hobbies={hobbies} sessions={sessions} />
+            {/* Checklist View - Main practical view */}
+            <TabsContent value="checklist" className="space-y-6 animate-fade-in">
+              <WeeklyChecklist
+                hobbies={hobbies}
+                sessions={sessions}
+                onToggleDay={handleToggleDay}
+              />
+            </TabsContent>
+
+            {/* Dashboard View - Detailed analytics */}
+            <TabsContent value="dashboard" className="space-y-6 animate-fade-in">
+              {/* Stats Grid */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatsCard
+                  title="Tempo Total"
+                  value={formatTotalTime(stats.totalMinutes)}
+                  subtitle="esta semana"
+                  icon={<Clock className="h-5 w-5" />}
+                />
+                <StatsCard
+                  title="Sessões"
+                  value={stats.totalSessions}
+                  subtitle="registradas"
+                  icon={<Target className="h-5 w-5" />}
+                />
+                <StatsCard
+                  title="Maior Streak"
+                  value={`${longestStreak} dias`}
+                  subtitle="consecutivos"
+                  icon={<Flame className="h-5 w-5" />}
+                />
+                <StatsCard
+                  title="Hobbies Ativos"
+                  value={stats.activeHobbies}
+                  subtitle={`de ${hobbies.length} total`}
+                  icon={<Layers className="h-5 w-5" />}
+                />
               </div>
-              <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
+
+              {/* Weekly Overview & Recent Activity */}
+              <div className="grid lg:grid-cols-2 gap-6">
+                <WeeklyOverview hobbies={hobbies} sessions={sessions} />
                 <RecentActivity sessions={sessions} hobbies={hobbies} />
               </div>
-            </div>
 
-            {/* Hobbies Grid */}
-            <div>
-              <h2 className="font-display text-xl font-semibold mb-4">Meus Hobbies</h2>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {hobbies.map((hobby, index) => {
-                  const { totalMinutes, sessionCount } = getHobbyStats(hobby.id, 7);
-                  const streak = getStreak(hobby.id);
+              {/* Hobbies Grid */}
+              <div>
+                <h2 className="font-display text-xl font-semibold mb-4">Meus Hobbies</h2>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {hobbies.map((hobby, index) => {
+                    const { totalMinutes, sessionCount } = getHobbyStats(hobby.id, 7);
+                    const streak = getStreak(hobby.id);
 
-                  return (
-                    <div
-                      key={hobby.id}
-                      className="animate-scale-in"
-                      style={{ animationDelay: `${index * 50}ms` }}
-                    >
-                      <HobbyCard
-                        hobby={hobby}
-                        streak={streak}
-                        totalMinutes={totalMinutes}
-                        sessionCount={sessionCount}
-                        onEdit={handleEditHobby}
-                        onDelete={handleDeleteHobby}
-                        onToggleActive={handleToggleActive}
-                        onLogActivity={handleLogActivity}
-                      />
-                    </div>
-                  );
-                })}
+                    return (
+                      <div
+                        key={hobby.id}
+                        className="animate-scale-in"
+                        style={{ animationDelay: `${index * 50}ms` }}
+                      >
+                        <HobbyCard
+                          hobby={hobby}
+                          streak={streak}
+                          totalMinutes={totalMinutes}
+                          sessionCount={sessionCount}
+                          onEdit={handleEditHobby}
+                          onDelete={handleDeleteHobby}
+                          onToggleActive={handleToggleActive}
+                          onLogActivity={handleLogActivity}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          </>
+            </TabsContent>
+          </Tabs>
         )}
       </main>
 

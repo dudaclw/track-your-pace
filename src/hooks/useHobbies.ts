@@ -83,6 +83,20 @@ export function useHobbies() {
     setSessions((prev) => prev.filter((s) => s.id !== id));
   };
 
+  const deleteSessionsByDay = (hobbyId: string, date: Date) => {
+    const targetDate = new Date(date);
+    targetDate.setHours(0, 0, 0, 0);
+    
+    setSessions((prev) =>
+      prev.filter((s) => {
+        if (s.hobbyId !== hobbyId) return true;
+        const sessionDate = new Date(s.date);
+        sessionDate.setHours(0, 0, 0, 0);
+        return sessionDate.getTime() !== targetDate.getTime();
+      })
+    );
+  };
+
   const getHobbyStats = (hobbyId: string, days: number = 7) => {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
@@ -148,6 +162,7 @@ export function useHobbies() {
     addSession,
     updateSession,
     deleteSession,
+    deleteSessionsByDay,
     getHobbyStats,
     getStreak,
     getTotalStats,

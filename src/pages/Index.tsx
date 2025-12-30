@@ -1,12 +1,226 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from 'react';
+import { useHobbies } from '@/hooks/useHobbies';
+import { Hobby } from '@/types/hobby';
+import { Header } from '@/components/layout/Header';
+import { HobbyCard } from '@/components/hobby/HobbyCard';
+import { HobbyForm } from '@/components/hobby/HobbyForm';
+import { ActivityForm } from '@/components/activity/ActivityForm';
+import { StatsCard } from '@/components/dashboard/StatsCard';
+import { WeeklyOverview } from '@/components/dashboard/WeeklyOverview';
+import { RecentActivity } from '@/components/dashboard/RecentActivity';
+import { EmptyState } from '@/components/dashboard/EmptyState';
+import { Clock, Target, Flame, Layers } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 const Index = () => {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+  const { toast } = useToast();
+  const {
+    hobbies,
+    sessions,
+    isLoading,
+    addHobby,
+    updateHobby,
+    deleteHobby,
+    addSession,
+    getHobbyStats,
+    getStreak,
+    getTotalStats,
+  } = useHobbies();
+
+  const [hobbyFormOpen, setHobbyFormOpen] = useState(false);
+  const [activityFormOpen, setActivityFormOpen] = useState(false);
+  const [editingHobby, setEditingHobby] = useState<Hobby | null>(null);
+  const [selectedHobbyId, setSelectedHobbyId] = useState<string | null>(null);
+
+  const stats = getTotalStats();
+  
+  const formatTotalTime = (minutes: number) => {
+    if (minutes < 60) return `${minutes} min`;
+    const hours = Math.floor(minutes / 60);
+    return `${hours}h ${minutes % 60}m`;
+  };
+
+  const handleSaveHobby = (hobbyData: Omit<Hobby, 'id' | 'createdAt'>) => {
+    if (editingHobby) {
+      updateHobby(editingHobby.id, hobbyData);
+      toast({
+        title: 'Hobby atualizado!',
+        description: `"${hobbyData.name}" foi atualizado com sucesso.`,
+      });
+    } else {
+      addHobby(hobbyData);
+      toast({
+        title: 'Hobby criado!',
+        description: `"${hobbyData.name}" foi adicionado à sua lista.`,
+      });
+    }
+    setEditingHobby(null);
+  };
+
+  const handleEditHobby = (hobby: Hobby) => {
+    setEditingHobby(hobby);
+    setHobbyFormOpen(true);
+  };
+
+  const handleDeleteHobby = (id: string) => {
+    const hobby = hobbies.find((h) => h.id === id);
+    deleteHobby(id);
+    toast({
+      title: 'Hobby excluído',
+      description: hobby ? `"${hobby.name}" foi removido.` : 'Hobby removido.',
+    });
+  };
+
+  const handleToggleActive = (id: string) => {
+    const hobby = hobbies.find((h) => h.id === id);
+    if (hobby) {
+      updateHobby(id, { isActive: !hobby.isActive });
+      toast({
+        title: hobby.isActive ? 'Hobby desativado' : 'Hobby ativado',
+        description: `"${hobby.name}" foi ${hobby.isActive ? 'desativado' : 'ativado'}.`,
+      });
+    }
+  };
+
+  const handleLogActivity = (hobbyId: string) => {
+    setSelectedHobbyId(hobbyId);
+    setActivityFormOpen(true);
+  };
+
+  const handleSaveActivity = (activityData: Parameters<typeof addSession>[0]) => {
+    addSession(activityData);
+    const hobby = hobbies.find((h) => h.id === activityData.hobbyId);
+    toast({
+      title: 'Atividade registrada! 🎉',
+      description: hobby
+        ? `${activityData.durationMinutes} minutos de "${hobby.name}"`
+        : 'Sessão registrada com sucesso.',
+    });
+    setSelectedHobbyId(null);
+  };
+
+  const longestStreak = hobbies.reduce((max, hobby) => {
+    const streak = getStreak(hobby.id);
+    return streak > max ? streak : max;
+  }, 0);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-pulse text-muted-foreground">Carregando...</div>
       </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Header
+        onAddHobby={() => {
+          setEditingHobby(null);
+          setHobbyFormOpen(true);
+        }}
+        onAddActivity={() => {
+          setSelectedHobbyId(null);
+          setActivityFormOpen(true);
+        }}
+      />
+
+      <main className="container py-6 space-y-6">
+        {hobbies.length === 0 ? (
+          <EmptyState onAddHobby={() => setHobbyFormOpen(true)} />
+        ) : (
+          <>
+            {/* Stats Grid */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-in">
+              <StatsCard
+                title="Tempo Total"
+                value={formatTotalTime(stats.totalMinutes)}
+                subtitle="esta semana"
+                icon={<Clock className="h-5 w-5" />}
+              />
+              <StatsCard
+                title="Sessões"
+                value={stats.totalSessions}
+                subtitle="registradas"
+                icon={<Target className="h-5 w-5" />}
+              />
+              <StatsCard
+                title="Maior Streak"
+                value={`${longestStreak} dias`}
+                subtitle="consecutivos"
+                icon={<Flame className="h-5 w-5" />}
+              />
+              <StatsCard
+                title="Hobbies Ativos"
+                value={stats.activeHobbies}
+                subtitle={`de ${hobbies.length} total`}
+                icon={<Layers className="h-5 w-5" />}
+              />
+            </div>
+
+            {/* Weekly Overview & Recent Activity */}
+            <div className="grid lg:grid-cols-2 gap-6">
+              <div className="animate-slide-up" style={{ animationDelay: '100ms' }}>
+                <WeeklyOverview hobbies={hobbies} sessions={sessions} />
+              </div>
+              <div className="animate-slide-up" style={{ animationDelay: '200ms' }}>
+                <RecentActivity sessions={sessions} hobbies={hobbies} />
+              </div>
+            </div>
+
+            {/* Hobbies Grid */}
+            <div>
+              <h2 className="font-display text-xl font-semibold mb-4">Meus Hobbies</h2>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {hobbies.map((hobby, index) => {
+                  const { totalMinutes, sessionCount } = getHobbyStats(hobby.id, 7);
+                  const streak = getStreak(hobby.id);
+
+                  return (
+                    <div
+                      key={hobby.id}
+                      className="animate-scale-in"
+                      style={{ animationDelay: `${index * 50}ms` }}
+                    >
+                      <HobbyCard
+                        hobby={hobby}
+                        streak={streak}
+                        totalMinutes={totalMinutes}
+                        sessionCount={sessionCount}
+                        onEdit={handleEditHobby}
+                        onDelete={handleDeleteHobby}
+                        onToggleActive={handleToggleActive}
+                        onLogActivity={handleLogActivity}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </>
+        )}
+      </main>
+
+      <HobbyForm
+        open={hobbyFormOpen}
+        onOpenChange={(open) => {
+          setHobbyFormOpen(open);
+          if (!open) setEditingHobby(null);
+        }}
+        hobby={editingHobby}
+        onSave={handleSaveHobby}
+      />
+
+      <ActivityForm
+        open={activityFormOpen}
+        onOpenChange={(open) => {
+          setActivityFormOpen(open);
+          if (!open) setSelectedHobbyId(null);
+        }}
+        hobbies={hobbies}
+        selectedHobbyId={selectedHobbyId}
+        onSave={handleSaveActivity}
+      />
     </div>
   );
 };

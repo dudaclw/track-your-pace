@@ -144,9 +144,13 @@ export function useHobbies() {
     return streak;
   };
 
-  const getTotalStats = () => {
-    const totalMinutes = sessions.reduce((acc, s) => acc + s.durationMinutes, 0);
-    const totalSessions = sessions.length;
+  const getTotalStats = (days: number = 7) => {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+    
+    const relevantSessions = sessions.filter(s => new Date(s.date) >= startDate);
+    const totalMinutes = relevantSessions.reduce((acc, s) => acc + s.durationMinutes, 0);
+    const totalSessions = relevantSessions.length;
     const activeHobbies = hobbies.filter((h) => h.isActive).length;
     
     return { totalMinutes, totalSessions, activeHobbies };

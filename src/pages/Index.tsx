@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useHobbies } from '@/hooks/useHobbies';
-import { Hobby } from '@/types/hobby';
+import { Hobby, HobbyType, hobbyTypeLabels } from '@/types/hobby';
 import { Header } from '@/components/layout/Header';
 import { HobbyCard } from '@/components/hobby/HobbyCard';
 import { HobbyForm } from '@/components/hobby/HobbyForm';
@@ -13,6 +13,7 @@ import { WeeklyChecklist } from '@/components/dashboard/WeeklyChecklist';
 import { Clock, Target, Flame, Layers, LayoutGrid, CalendarCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 const Index = () => {
   const { toast } = useToast();
@@ -34,8 +35,32 @@ const Index = () => {
   const [activityFormOpen, setActivityFormOpen] = useState(false);
   const [editingHobby, setEditingHobby] = useState<Hobby | null>(null);
   const [selectedHobbyId, setSelectedHobbyId] = useState<string | null>(null);
+  const [hobbyTypeFilter, setHobbyTypeFilter] = useState<HobbyType | 'all'>('all');
+  const [statsPeriod, setStatsPeriod] = useState<'week' | 'month' | 'quarter' | 'year'>('week');
 
-  const stats = getTotalStats();
+  const getPeriodDays = () => {
+    switch (statsPeriod) {
+      case 'week': return 7;
+      case 'month': return 30;
+      case 'quarter': return 90;
+      case 'year': return 365;
+    }
+  };
+
+  const getPeriodLabel = () => {
+    switch (statsPeriod) {
+      case 'week': return 'esta semana';
+      case 'month': return 'este mês';
+      case 'quarter': return 'este trimestre';
+      case 'year': return 'este ano';
+    }
+  };
+
+  const stats = getTotalStats(getPeriodDays());
+  
+  const filteredHobbies = hobbyTypeFilter === 'all' 
+    ? hobbies 
+    : hobbies.filter(h => h.type === hobbyTypeFilter);
   
   const formatTotalTime = (minutes: number) => {
     if (minutes < 60) return `${minutes} min`;
@@ -111,17 +136,9 @@ const Index = () => {
         durationMinutes: 30,
         sessionType: 'deep-focus',
       });
-      toast({
-        title: 'Atividade marcada! ✓',
-        description: 'Sessão de 30 min registrada.',
-      });
     } else {
       // Remove sessions from that day
       deleteSessionsByDay(hobbyId, date);
-      toast({
-        title: 'Atividade desmarcada',
-        description: 'Registro removido.',
-      });
     }
   };
 
@@ -178,18 +195,33 @@ const Index = () => {
 
             {/* Dashboard View - Detailed analytics */}
             <TabsContent value="dashboard" className="space-y-6 animate-fade-in">
+              {/* Period Selector */}
+              <div className="flex justify-end">
+                <Select value={statsPeriod} onValueChange={(v) => setStatsPeriod(v as typeof statsPeriod)}>
+                  <SelectTrigger className="w-[140px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="week">Semana</SelectItem>
+                    <SelectItem value="month">Mês</SelectItem>
+                    <SelectItem value="quarter">Trimestre</SelectItem>
+                    <SelectItem value="year">Ano</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
               {/* Stats Grid */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <StatsCard
                   title="Tempo Total"
                   value={formatTotalTime(stats.totalMinutes)}
-                  subtitle="esta semana"
+                  subtitle={getPeriodLabel()}
                   icon={<Clock className="h-5 w-5" />}
                 />
                 <StatsCard
                   title="Sessões"
                   value={stats.totalSessions}
-                  subtitle="registradas"
+                  subtitle={getPeriodLabel()}
                   icon={<Target className="h-5 w-5" />}
                 />
                 <StatsCard
@@ -214,10 +246,23 @@ const Index = () => {
 
               {/* Hobbies Grid */}
               <div>
-                <h2 className="font-display text-xl font-semibold mb-4">Meus Hobbies</h2>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                  <h2 className="font-display text-xl font-semibold">Meus Hobbies</h2>
+                  <Select value={hobbyTypeFilter} onValueChange={(v) => setHobbyTypeFilter(v as HobbyType | 'all')}>
+                    <SelectTrigger className="w-[140px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todos</SelectItem>
+                      {Object.entries(hobbyTypeLabels).map(([key, label]) => (
+                        <SelectItem key={key} value={key}>{label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {hobbies.map((hobby, index) => {
-                    const { totalMinutes, sessionCount } = getHobbyStats(hobby.id, 7);
+                  {filteredHobbies.map((hobby, index) => {
+                    const { totalMinutes, sessionCount } = getHobbyStats(hobby.id, getPeriodDays());
                     const streak = getStreak(hobby.id);
 
                     return (

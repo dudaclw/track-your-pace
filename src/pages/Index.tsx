@@ -6,7 +6,7 @@ import { HobbyCard } from '@/components/hobby/HobbyCard';
 import { HobbyForm } from '@/components/hobby/HobbyForm';
 import { ActivityForm } from '@/components/activity/ActivityForm';
 import { StatsCard } from '@/components/dashboard/StatsCard';
-import { WeeklyOverview } from '@/components/dashboard/WeeklyOverview';
+import { PeriodOverview } from '@/components/dashboard/PeriodOverview';
 import { RecentActivity } from '@/components/dashboard/RecentActivity';
 import { EmptyState } from '@/components/dashboard/EmptyState';
 import { WeeklyChecklist } from '@/components/dashboard/WeeklyChecklist';
@@ -238,9 +238,9 @@ const Index = () => {
                 />
               </div>
 
-              {/* Weekly Overview & Recent Activity */}
+              {/* Period Overview & Recent Activity */}
               <div className="grid lg:grid-cols-2 gap-6">
-                <WeeklyOverview hobbies={hobbies} sessions={sessions} />
+                <PeriodOverview hobbies={hobbies} sessions={sessions} period={statsPeriod} />
                 <RecentActivity sessions={sessions} hobbies={hobbies} />
               </div>
 

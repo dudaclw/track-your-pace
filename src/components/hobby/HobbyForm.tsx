@@ -16,6 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 
 interface HobbyFormProps {
   open: boolean;
@@ -24,6 +25,16 @@ interface HobbyFormProps {
   onSave: (hobby: Omit<Hobby, 'id' | 'createdAt'>) => void;
 }
 
+const WEEKDAYS = [
+  { value: 1, label: 'Seg' },
+  { value: 2, label: 'Ter' },
+  { value: 3, label: 'Qua' },
+  { value: 4, label: 'Qui' },
+  { value: 5, label: 'Sex' },
+  { value: 6, label: 'Sáb' },
+  { value: 0, label: 'Dom' },
+];
+
 export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps) {
   const [name, setName] = useState('');
   const [type, setType] = useState<HobbyType>('creative');
@@ -31,6 +42,7 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
   const [selectedColor, setSelectedColor] = useState(hobbyColors[0]);
   const [goalMinutes, setGoalMinutes] = useState<string>('');
   const [goalSessions, setGoalSessions] = useState<string>('');
+  const [routineDays, setRoutineDays] = useState<number[]>([]);
 
   useEffect(() => {
     if (hobby) {
@@ -40,6 +52,7 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
       setSelectedColor(hobby.color);
       setGoalMinutes(hobby.goalMinutesPerWeek?.toString() || '');
       setGoalSessions(hobby.goalSessionsPerWeek?.toString() || '');
+      setRoutineDays(hobby.routineDays || []);
     } else {
       setName('');
       setType('creative');
@@ -47,8 +60,15 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
       setSelectedColor(hobbyColors[Math.floor(Math.random() * hobbyColors.length)]);
       setGoalMinutes('');
       setGoalSessions('');
+      setRoutineDays([]);
     }
   }, [hobby, open]);
+
+  const toggleDay = (day: number) => {
+    setRoutineDays((prev) =>
+      prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
+    );
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,7 +82,7 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
       color: selectedColor,
       goalMinutesPerWeek: goalMinutes ? parseInt(goalMinutes) : undefined,
       goalSessionsPerWeek: goalSessions ? parseInt(goalSessions) : undefined,
-      routineDays: hobby?.routineDays,
+      routineDays: routineDays.length > 0 ? routineDays : undefined,
     });
     
     onOpenChange(false);
@@ -70,7 +90,7 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-display text-xl">
             {hobby ? 'Editar Hobby' : 'Novo Hobby'}
@@ -141,6 +161,34 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
                 />
               ))}
             </div>
+          </div>
+
+          {/* Routine Days Section */}
+          <div className="space-y-3">
+            <Label className="text-muted-foreground">Dias da rotina (opcional)</Label>
+            <p className="text-xs text-muted-foreground">Selecione os dias em que deseja praticar este hobby</p>
+            <div className="flex flex-wrap gap-2">
+              {WEEKDAYS.map((day) => (
+                <button
+                  key={day.value}
+                  type="button"
+                  onClick={() => toggleDay(day.value)}
+                  className={cn(
+                    'h-10 w-10 rounded-full text-sm font-medium transition-all duration-200 border-2',
+                    routineDays.includes(day.value)
+                      ? 'border-primary bg-primary text-primary-foreground'
+                      : 'border-border bg-muted/30 text-muted-foreground hover:border-primary/50'
+                  )}
+                >
+                  {day.label}
+                </button>
+              ))}
+            </div>
+            {routineDays.length > 0 && (
+              <p className="text-xs text-primary">
+                {routineDays.length}x por semana
+              </p>
+            )}
           </div>
 
           <div className="space-y-3">

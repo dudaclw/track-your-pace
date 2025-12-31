@@ -9,7 +9,8 @@ import { StatsCard } from '@/components/dashboard/StatsCard';
 import { PeriodOverview } from '@/components/dashboard/PeriodOverview';
 import { RecentActivity } from '@/components/dashboard/RecentActivity';
 import { EmptyState } from '@/components/dashboard/EmptyState';
-import { WeeklyChecklist } from '@/components/dashboard/WeeklyChecklist';
+import { WeeklyPlanningView } from '@/components/dashboard/WeeklyPlanningView';
+import { RoutineProgress } from '@/components/dashboard/RoutineProgress';
 import { Clock, Target, Flame, Layers, LayoutGrid, CalendarCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -186,10 +187,15 @@ const Index = () => {
 
             {/* Checklist View - Main practical view */}
             <TabsContent value="checklist" className="space-y-6 animate-fade-in">
-              <WeeklyChecklist
+              <WeeklyPlanningView
                 hobbies={hobbies}
                 sessions={sessions}
                 onToggleDay={handleToggleDay}
+              />
+              <RoutineProgress
+                hobbies={hobbies}
+                sessions={sessions}
+                getStreak={getStreak}
               />
             </TabsContent>
 

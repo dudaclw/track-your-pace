@@ -34,7 +34,8 @@ export function WeeklyPlanningView({ hobbies, sessions, onToggleDay }: WeeklyPla
   };
 
   const isPlannedDay = (hobby: Hobby, date: Date) => {
-    return hobby.routineDays?.includes(date.getDay()) || false;
+    const dayOfWeek = date.getDay(); // 0=Sunday, 1=Monday, etc.
+    return hobby.routineDays?.includes(dayOfWeek) || false;
   };
 
   const handleToggle = (hobbyId: string, date: Date) => {

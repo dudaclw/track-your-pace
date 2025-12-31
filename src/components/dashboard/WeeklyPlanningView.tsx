@@ -202,19 +202,33 @@ export function WeeklyPlanningView({ hobbies, sessions, onToggleDay }: WeeklyPla
                               disabled={future}
                               className={cn(
                                 'w-7 h-7 sm:w-9 sm:h-9 rounded-md sm:rounded-lg flex items-center justify-center transition-all duration-200 mx-auto relative',
-                                completed
-                                  ? 'bg-primary/20 text-primary border-2 border-primary shadow-sm'
-                                  : future
-                                  ? 'bg-muted/30 border border-border/30 cursor-not-allowed'
-                                  : planned
-                                  ? 'bg-primary/5 border-2 border-dashed border-primary/50 hover:border-primary cursor-pointer'
-                                  : 'bg-muted/50 border border-border/50 hover:border-primary/50 hover:bg-primary/5 cursor-pointer',
-                                isToday(day) && !completed && !future && 'ring-2 ring-primary/30 ring-offset-1 ring-offset-background'
+                                future && 'bg-muted/30 border border-border/30 cursor-not-allowed',
+                                !completed && !future && !planned && 'bg-muted/50 border border-border/50 hover:border-primary/50 hover:bg-primary/5 cursor-pointer',
+                                isToday(day) && !completed && !future && 'ring-2 ring-offset-1 ring-offset-background'
                               )}
+                              style={{
+                                ...(completed ? {
+                                  backgroundColor: `${hobby.color}20`,
+                                  borderColor: hobby.color,
+                                  borderWidth: '2px',
+                                  color: hobby.color,
+                                } : planned && !future ? {
+                                  backgroundColor: `${hobby.color}10`,
+                                  borderColor: `${hobby.color}80`,
+                                  borderWidth: '2px',
+                                  borderStyle: 'dashed',
+                                } : {}),
+                                ...(isToday(day) && !completed && !future ? {
+                                  '--tw-ring-color': `${hobby.color}50`,
+                                } as React.CSSProperties : {})
+                              }}
                             >
-                              {completed && <Check className="h-3 w-3 sm:h-4 sm:w-4 stroke-[3]" />}
+                              {completed && <Check className="h-3 w-3 sm:h-4 sm:w-4 stroke-[3]" style={{ color: hobby.color }} />}
                               {planned && !completed && !future && (
-                                <span className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full"></span>
+                                <span 
+                                  className="absolute -top-1 -right-1 w-2 h-2 rounded-full"
+                                  style={{ backgroundColor: hobby.color }}
+                                />
                               )}
                             </button>
                           </td>

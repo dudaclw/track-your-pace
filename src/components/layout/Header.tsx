@@ -1,5 +1,6 @@
-import { Plus } from 'lucide-react';
+import { Plus, Moon, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useTheme } from '@/hooks/useTheme';
 
 interface HeaderProps {
   onAddHobby: () => void;
@@ -7,6 +8,8 @@ interface HeaderProps {
 }
 
 export function Header({ onAddHobby, onAddActivity }: HeaderProps) {
+  const { theme, toggleTheme } = useTheme();
+
   return (
     <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border">
       <div className="container py-4">
@@ -26,6 +29,19 @@ export function Header({ onAddHobby, onAddActivity }: HeaderProps) {
           </div>
 
           <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleTheme}
+              className="h-9 w-9"
+              aria-label="Alternar tema"
+            >
+              {theme === 'light' ? (
+                <Moon className="h-4 w-4" />
+              ) : (
+                <Sun className="h-4 w-4" />
+              )}
+            </Button>
             <Button
               variant="outline"
               size="sm"

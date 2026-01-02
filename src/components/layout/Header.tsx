@@ -30,10 +30,9 @@ export function Header({ onAddHobby, onAddActivity }: HeaderProps) {
               variant="outline"
               size="sm"
               onClick={onAddHobby}
-              className="hidden sm:flex"
             >
-              <Plus className="h-4 w-4 mr-1" />
-              Novo Hobby
+              <Plus className="h-4 w-4 sm:mr-1" />
+              <span className="hidden sm:inline">Novo Hobby</span>
             </Button>
             <Button
               size="sm"

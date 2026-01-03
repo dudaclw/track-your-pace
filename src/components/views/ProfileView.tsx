@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Edit2, Trash2, ToggleLeft, ToggleRight, Moon, Sun, Save, Loader2 } from 'lucide-react';
+import { Plus, Edit2, Trash2, ToggleLeft, ToggleRight, Moon, Sun, Save, Loader2, Pencil, X } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -8,8 +8,11 @@ import { cn } from '@/lib/utils';
 import { useTheme } from '@/hooks/useTheme';
 import { useProfile } from '@/hooks/useProfile';
 import { ProfileForm } from '@/components/profile/ProfileForm';
+import { ProfileDisplay } from '@/components/profile/ProfileDisplay';
 import { PreferencesSection } from '@/components/profile/PreferencesSection';
+import { PreferencesDisplay } from '@/components/profile/PreferencesDisplay';
 import { GoalsSection } from '@/components/profile/GoalsSection';
+import { GoalsDisplay } from '@/components/profile/GoalsDisplay';
 import { ProfileSkeleton } from '@/components/profile/ProfileSkeleton';
 import { ProfileError } from '@/components/profile/ProfileError';
 import { toast } from 'sonner';
@@ -45,45 +48,65 @@ export function ProfileView({
     retry,
   } = useProfile();
 
+  const [isEditing, setIsEditing] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
   const [initialState, setInitialState] = useState<string | null>(null);
 
-  // Track changes
+  // Track changes only in edit mode
   useEffect(() => {
-    if (profile && preferences && goals && !initialState) {
+    if (isEditing && profile && preferences && goals && !initialState) {
       setInitialState(JSON.stringify({ profile, preferences, goals }));
     }
-  }, [profile, preferences, goals, initialState]);
+  }, [isEditing, profile, preferences, goals, initialState]);
 
   useEffect(() => {
-    if (profile && preferences && goals && initialState) {
+    if (isEditing && profile && preferences && goals && initialState) {
       const currentState = JSON.stringify({ profile, preferences, goals });
       setHasChanges(currentState !== initialState);
     }
-  }, [profile, preferences, goals, initialState]);
+  }, [isEditing, profile, preferences, goals, initialState]);
 
   // Warn before leaving with unsaved changes
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (hasChanges) {
+      if (isEditing && hasChanges) {
         e.preventDefault();
         e.returnValue = '';
       }
     };
     window.addEventListener('beforeunload', handleBeforeUnload);
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
-  }, [hasChanges]);
+  }, [isEditing, hasChanges]);
+
+  const handleEnterEditMode = useCallback(() => {
+    setIsEditing(true);
+    setInitialState(null);
+    setHasChanges(false);
+  }, []);
+
+  const handleCancelEdit = useCallback(() => {
+    if (hasChanges) {
+      const confirmed = window.confirm('Você tem alterações não salvas. Deseja descartá-las?');
+      if (!confirmed) return;
+    }
+    setIsEditing(false);
+    setInitialState(null);
+    setHasChanges(false);
+    // Reload profile to reset changes
+    retry();
+  }, [hasChanges, retry]);
 
   const handleSave = useCallback(async () => {
     const success = await saveProfile();
     if (success) {
       toast.success('Perfil salvo com sucesso!');
-      setInitialState(JSON.stringify({ profile, preferences, goals }));
+      setIsEditing(false);
+      setInitialState(null);
       setHasChanges(false);
     } else {
       toast.error('Erro ao salvar perfil');
     }
-  }, [saveProfile, profile, preferences, goals]);
+  }, [saveProfile]);
 
   const activeCount = hobbies.filter(h => h.isActive).length;
 
@@ -101,17 +124,42 @@ export function ProfileView({
 
   return (
     <div className="px-4 pb-24 space-y-5">
-      {/* Dados Básicos */}
+      {/* Profile Header with Edit Button */}
       <section>
-        <h2 className="font-display text-lg font-semibold mb-3">
-          Dados Pessoais
-        </h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="font-display text-lg font-semibold">
+            {isEditing ? 'Editar Perfil' : 'Meu Perfil'}
+          </h2>
+          {!isEditing ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleEnterEditMode}
+              className="h-9 w-9"
+            >
+              <Pencil className="h-5 w-5" />
+            </Button>
+          ) : (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={handleCancelEdit}
+              className="h-9 w-9"
+            >
+              <X className="h-5 w-5" />
+            </Button>
+          )}
+        </div>
         <Card className="p-4">
-          <ProfileForm
-            profile={profile}
-            onUpdate={updateProfile}
-            onAvatarChange={updateAvatar}
-          />
+          {isEditing ? (
+            <ProfileForm
+              profile={profile}
+              onUpdate={updateProfile}
+              onAvatarChange={updateAvatar}
+            />
+          ) : (
+            <ProfileDisplay profile={profile} />
+          )}
         </Card>
       </section>
 
@@ -121,12 +169,16 @@ export function ProfileView({
           Preferências
         </h2>
         <Card className="p-4">
-          <PreferencesSection
-            preferences={preferences}
-            onUpdate={updatePreferences}
-          />
+          {isEditing ? (
+            <PreferencesSection
+              preferences={preferences}
+              onUpdate={updatePreferences}
+            />
+          ) : (
+            <PreferencesDisplay preferences={preferences} />
+          )}
           
-          {/* Theme toggle */}
+          {/* Theme toggle - always visible */}
           <div className="flex items-center justify-between py-2 mt-2 border-t border-border pt-4">
             <div className="flex items-center gap-3">
               {theme === 'light' ? (
@@ -152,10 +204,14 @@ export function ProfileView({
           Metas Globais
         </h2>
         <Card className="p-4">
-          <GoalsSection
-            goals={goals}
-            onUpdate={updateGoals}
-          />
+          {isEditing ? (
+            <GoalsSection
+              goals={goals}
+              onUpdate={updateGoals}
+            />
+          ) : (
+            <GoalsDisplay goals={goals} />
+          )}
         </Card>
       </section>
 
@@ -267,27 +323,35 @@ export function ProfileView({
         </Card>
       </section>
 
-      {/* Fixed Save Button */}
-      {hasChanges && (
+      {/* Fixed Save/Cancel Buttons in Edit Mode */}
+      {isEditing && (
         <div className="fixed bottom-20 left-0 right-0 px-4 pb-4 bg-gradient-to-t from-background via-background to-transparent pt-8">
-          <Button
-            className="w-full"
-            size="lg"
-            onClick={handleSave}
-            disabled={isSaving}
-          >
-            {isSaving ? (
-              <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Salvando...
-              </>
-            ) : (
-              <>
-                <Save className="h-4 w-4 mr-2" />
-                Salvar alterações
-              </>
-            )}
-          </Button>
+          <div className="flex gap-3">
+            <Button
+              variant="outline"
+              className="flex-1"
+              onClick={handleCancelEdit}
+            >
+              Cancelar
+            </Button>
+            <Button
+              className="flex-1"
+              onClick={handleSave}
+              disabled={isSaving || !hasChanges}
+            >
+              {isSaving ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Salvando...
+                </>
+              ) : (
+                <>
+                  <Save className="h-4 w-4 mr-2" />
+                  Salvar
+                </>
+              )}
+            </Button>
+          </div>
         </div>
       )}
     </div>

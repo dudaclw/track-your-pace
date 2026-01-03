@@ -1,10 +1,18 @@
-import { Plus, Edit2, Trash2, ToggleLeft, ToggleRight, ChevronRight, Moon, Sun } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import { Plus, Edit2, Trash2, ToggleLeft, ToggleRight, Moon, Sun, Save, Loader2 } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Hobby } from '@/types/hobby';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/hooks/useTheme';
+import { useProfile } from '@/hooks/useProfile';
+import { ProfileForm } from '@/components/profile/ProfileForm';
+import { PreferencesSection } from '@/components/profile/PreferencesSection';
+import { GoalsSection } from '@/components/profile/GoalsSection';
+import { ProfileSkeleton } from '@/components/profile/ProfileSkeleton';
+import { ProfileError } from '@/components/profile/ProfileError';
+import { toast } from 'sonner';
 
 interface ProfileViewProps {
   hobbies: Hobby[];
@@ -22,42 +30,132 @@ export function ProfileView({
   onToggleActive 
 }: ProfileViewProps) {
   const { theme, toggleTheme } = useTheme();
-  
+  const {
+    profile,
+    preferences,
+    goals,
+    isLoading,
+    isSaving,
+    error,
+    updateProfile,
+    updatePreferences,
+    updateGoals,
+    updateAvatar,
+    saveProfile,
+    retry,
+  } = useProfile();
+
+  const [hasChanges, setHasChanges] = useState(false);
+  const [initialState, setInitialState] = useState<string | null>(null);
+
+  // Track changes
+  useEffect(() => {
+    if (profile && preferences && goals && !initialState) {
+      setInitialState(JSON.stringify({ profile, preferences, goals }));
+    }
+  }, [profile, preferences, goals, initialState]);
+
+  useEffect(() => {
+    if (profile && preferences && goals && initialState) {
+      const currentState = JSON.stringify({ profile, preferences, goals });
+      setHasChanges(currentState !== initialState);
+    }
+  }, [profile, preferences, goals, initialState]);
+
+  // Warn before leaving with unsaved changes
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (hasChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [hasChanges]);
+
+  const handleSave = useCallback(async () => {
+    const success = await saveProfile();
+    if (success) {
+      toast.success('Perfil salvo com sucesso!');
+      setInitialState(JSON.stringify({ profile, preferences, goals }));
+      setHasChanges(false);
+    } else {
+      toast.error('Erro ao salvar perfil');
+    }
+  }, [saveProfile, profile, preferences, goals]);
+
   const activeCount = hobbies.filter(h => h.isActive).length;
+
+  if (isLoading) {
+    return <ProfileSkeleton />;
+  }
+
+  if (error && !profile) {
+    return <ProfileError message={error} onRetry={retry} />;
+  }
+
+  if (!profile || !preferences || !goals) {
+    return null;
+  }
 
   return (
     <div className="px-4 pb-24 space-y-5">
-      {/* Profile Header */}
-      <Card className="p-6 text-center">
-        <div className="h-16 w-16 rounded-full gradient-warm flex items-center justify-center mx-auto mb-3 shadow-warm">
-          <span className="text-2xl">🎯</span>
-        </div>
-        <h2 className="font-display text-xl font-bold">Hobby Tracker</h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          {hobbies.length} hobbies • {activeCount} ativos
-        </p>
-      </Card>
-
-      {/* Settings */}
+      {/* Dados Básicos */}
       <section>
         <h2 className="font-display text-lg font-semibold mb-3">
-          Configurações
+          Dados Pessoais
         </h2>
-        <Card className="divide-y divide-border">
-          <div className="flex items-center justify-between p-4">
+        <Card className="p-4">
+          <ProfileForm
+            profile={profile}
+            onUpdate={updateProfile}
+            onAvatarChange={updateAvatar}
+          />
+        </Card>
+      </section>
+
+      {/* Preferências */}
+      <section>
+        <h2 className="font-display text-lg font-semibold mb-3">
+          Preferências
+        </h2>
+        <Card className="p-4">
+          <PreferencesSection
+            preferences={preferences}
+            onUpdate={updatePreferences}
+          />
+          
+          {/* Theme toggle */}
+          <div className="flex items-center justify-between py-2 mt-2 border-t border-border pt-4">
             <div className="flex items-center gap-3">
               {theme === 'light' ? (
                 <Moon className="h-5 w-5 text-muted-foreground" />
               ) : (
                 <Sun className="h-5 w-5 text-muted-foreground" />
               )}
-              <span className="font-medium">Tema Escuro</span>
+              <div className="space-y-0.5">
+                <span className="font-medium text-sm">Tema Escuro</span>
+              </div>
             </div>
             <Switch 
               checked={theme === 'dark'} 
               onCheckedChange={toggleTheme}
             />
           </div>
+        </Card>
+      </section>
+
+      {/* Metas Globais */}
+      <section>
+        <h2 className="font-display text-lg font-semibold mb-3">
+          Metas Globais
+        </h2>
+        <Card className="p-4">
+          <GoalsSection
+            goals={goals}
+            onUpdate={updateGoals}
+          />
         </Card>
       </section>
 
@@ -89,6 +187,9 @@ export function ProfileView({
           </Card>
         ) : (
           <div className="space-y-2">
+            <p className="text-sm text-muted-foreground mb-2">
+              {hobbies.length} hobbies • {activeCount} ativos
+            </p>
             {hobbies.map(hobby => (
               <Card key={hobby.id} className="p-4">
                 <div className="flex items-center gap-3">
@@ -121,7 +222,7 @@ export function ProfileView({
                       onClick={() => onToggleActive(hobby.id)}
                     >
                       {hobby.isActive ? (
-                        <ToggleRight className="h-4 w-4 text-success" />
+                        <ToggleRight className="h-4 w-4 text-primary" />
                       ) : (
                         <ToggleLeft className="h-4 w-4 text-muted-foreground" />
                       )}
@@ -165,6 +266,30 @@ export function ProfileView({
           </p>
         </Card>
       </section>
+
+      {/* Fixed Save Button */}
+      {hasChanges && (
+        <div className="fixed bottom-20 left-0 right-0 px-4 pb-4 bg-gradient-to-t from-background via-background to-transparent pt-8">
+          <Button
+            className="w-full"
+            size="lg"
+            onClick={handleSave}
+            disabled={isSaving}
+          >
+            {isSaving ? (
+              <>
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                Salvando...
+              </>
+            ) : (
+              <>
+                <Save className="h-4 w-4 mr-2" />
+                Salvar alterações
+              </>
+            )}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

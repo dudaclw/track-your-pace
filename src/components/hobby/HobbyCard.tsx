@@ -2,6 +2,7 @@ import { Hobby, hobbyTypeLabels, priorityLabels } from '@/types/hobby';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { HobbyIcon } from '@/components/hobby/HobbyIcon';
 import { Flame, Clock, MoreVertical, Pencil, Trash2, Power } from 'lucide-react';
 import {
   DropdownMenu,
@@ -58,7 +59,7 @@ export function HobbyCard({
 
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-3 min-w-0 flex-1">
-          <span className="text-2xl flex-shrink-0">{hobby.icon}</span>
+          <HobbyIcon icon={hobby.icon} name={hobby.name} color={hobby.color} size="lg" />
           <div className="min-w-0 flex-1">
             <h3 className="font-semibold text-foreground truncate">{hobby.name}</h3>
             <div className="mt-1.5 flex flex-wrap gap-1.5">

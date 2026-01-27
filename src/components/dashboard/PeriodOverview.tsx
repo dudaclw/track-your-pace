@@ -341,7 +341,7 @@ export function PeriodOverview({ hobbies, sessions, period }: PeriodOverviewProp
                     {detailedStats.byHobby.map(({ hobby, totalMinutes, sessionCount }) => (
                       <div key={hobby.id} className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
                         <div className="flex items-center gap-2">
-                          <span>{hobby.icon}</span>
+                          {hobby.icon && <span>{hobby.icon}</span>}
                           <span className="font-medium text-sm">{hobby.name}</span>
                         </div>
                         <div className="text-right">

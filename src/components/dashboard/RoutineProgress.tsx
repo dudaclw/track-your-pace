@@ -79,7 +79,7 @@ export function RoutineProgress({ hobbies, sessions, getStreak }: RoutineProgres
             <div key={hobby.id} className="space-y-2 pb-4 border-b border-border/30 last:border-0 last:pb-0">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-lg">{hobby.icon}</span>
+                  {hobby.icon && <span className="text-lg">{hobby.icon}</span>}
                   <span className="font-medium text-sm">{hobby.name}</span>
                   {streak > 0 && (
                     <span className="flex items-center gap-1 text-xs text-primary bg-primary/10 px-2 py-0.5 rounded-full">

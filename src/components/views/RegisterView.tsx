@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Hobby, SessionType, sessionTypeLabels } from '@/types/hobby';
+import { HobbyIcon } from '@/components/hobby/HobbyIcon';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 
@@ -89,7 +90,7 @@ export function RegisterView({ hobbies, preSelectedHobbyId, onSave, onClose }: R
                 )}
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xl">{hobby.icon}</span>
+                  <HobbyIcon icon={hobby.icon} name={hobby.name} color={hobby.color} size="sm" />
                   {selectedHobby === hobby.id && (
                     <Check className="h-4 w-4 text-primary ml-auto" />
                   )}

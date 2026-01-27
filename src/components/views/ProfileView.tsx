@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Hobby } from '@/types/hobby';
+import { HobbyIcon } from '@/components/hobby/HobbyIcon';
 import { cn } from '@/lib/utils';
 import { useTheme } from '@/hooks/useTheme';
 import { useProfile } from '@/hooks/useProfile';
@@ -249,14 +250,8 @@ export function ProfileView({
             {hobbies.map(hobby => (
               <Card key={hobby.id} className="p-4">
                 <div className="flex items-center gap-3">
-                  <div 
-                    className={cn(
-                      "h-10 w-10 rounded-xl flex items-center justify-center text-lg transition-opacity",
-                      !hobby.isActive && "opacity-50"
-                    )}
-                    style={{ backgroundColor: `${hobby.color}20` }}
-                  >
-                    {hobby.icon}
+                  <div className={cn(!hobby.isActive && "opacity-50")}>
+                    <HobbyIcon icon={hobby.icon} name={hobby.name} color={hobby.color} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className={cn(

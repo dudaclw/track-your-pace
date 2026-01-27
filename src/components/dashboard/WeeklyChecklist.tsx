@@ -118,7 +118,7 @@ export function WeeklyChecklist({ hobbies, sessions, onToggleDay }: WeeklyCheckl
                   <tr key={hobby.id} className="border-t border-border/30">
                     <td className="py-2 sm:py-3 pr-2 sm:pr-4">
                       <div className="flex items-center gap-1.5 sm:gap-2">
-                        <span className="text-sm sm:text-lg hidden sm:inline">{hobby.icon}</span>
+                        {hobby.icon && <span className="text-sm sm:text-lg hidden sm:inline">{hobby.icon}</span>}
                         <span className="text-xs sm:text-sm font-medium truncate max-w-[80px] sm:max-w-[120px]">
                           {hobby.name}
                         </span>

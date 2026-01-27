@@ -105,7 +105,7 @@ export function ActivityForm({
                 {activeHobbies.map((hobby) => (
                   <SelectItem key={hobby.id} value={hobby.id}>
                     <span className="flex items-center gap-2">
-                      <span>{hobby.icon}</span>
+                      {hobby.icon && <span>{hobby.icon}</span>}
                       <span>{hobby.name}</span>
                     </span>
                   </SelectItem>

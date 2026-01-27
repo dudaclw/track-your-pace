@@ -38,7 +38,7 @@ export function TodayView({ hobbies, sessions, onLogActivity, onViewHobby, getSt
     return sessionDate.getTime() === today.getTime();
   });
 
-  const todayMinutes = todaySessions.reduce((acc, s) => acc + s.durationMinutes, 0);
+  const todayMinutes = todaySessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
 
   // Last activity
   const lastSession = sessions.length > 0
@@ -173,7 +173,7 @@ export function TodayView({ hobbies, sessions, onLogActivity, onViewHobby, getSt
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{lastSessionHobby.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {lastSession.durationMinutes}min • {formatRelativeTime(new Date(lastSession.createdAt))}
+                  {lastSession.durationMinutes ? `${lastSession.durationMinutes}min • ` : ''}{formatRelativeTime(new Date(lastSession.createdAt))}
                 </p>
               </div>
               <ChevronRight className="h-4 w-4 text-muted-foreground" />

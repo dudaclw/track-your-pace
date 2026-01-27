@@ -20,9 +20,10 @@ export interface ActivitySession {
   id: string;
   hobbyId: string;
   date: Date;
-  durationMinutes: number;
-  sessionType: SessionType;
+  durationMinutes?: number; // Optional - can be added later by user
+  sessionType?: SessionType; // Optional - can be added later by user
   notes?: string;
+  isPlanned?: boolean; // True if just marked as planned (no time yet)
   createdAt: Date;
 }
 

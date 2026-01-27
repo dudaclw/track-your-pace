@@ -105,7 +105,7 @@ export function useHobbies() {
       (s) => s.hobbyId === hobbyId && new Date(s.date) >= startDate
     );
     
-    const totalMinutes = relevantSessions.reduce((acc, s) => acc + s.durationMinutes, 0);
+    const totalMinutes = relevantSessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
     const sessionCount = relevantSessions.length;
     
     return { totalMinutes, sessionCount };
@@ -149,7 +149,7 @@ export function useHobbies() {
     startDate.setDate(startDate.getDate() - days);
     
     const relevantSessions = sessions.filter(s => new Date(s.date) >= startDate);
-    const totalMinutes = relevantSessions.reduce((acc, s) => acc + s.durationMinutes, 0);
+    const totalMinutes = relevantSessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
     const totalSessions = relevantSessions.length;
     const activeHobbies = hobbies.filter((h) => h.isActive).length;
     

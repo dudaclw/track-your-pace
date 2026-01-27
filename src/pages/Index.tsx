@@ -10,6 +10,7 @@ import { StatsView } from '@/components/views/StatsView';
 import { ProfileView } from '@/components/views/ProfileView';
 import { HobbyForm } from '@/components/hobby/HobbyForm';
 import { EmptyState } from '@/components/dashboard/EmptyState';
+import { SessionEditDialog } from '@/components/activity/SessionEditDialog';
 import { useToast } from '@/hooks/use-toast';
 
 const Index = () => {
@@ -22,6 +23,7 @@ const Index = () => {
     updateHobby,
     deleteHobby,
     addSession,
+    updateSession,
     deleteSessionsByDay,
     getStreak,
   } = useHobbies();
@@ -30,6 +32,8 @@ const Index = () => {
   const [hobbyFormOpen, setHobbyFormOpen] = useState(false);
   const [editingHobby, setEditingHobby] = useState<Hobby | null>(null);
   const [selectedHobbyId, setSelectedHobbyId] = useState<string | null>(null);
+  const [sessionEditOpen, setSessionEditOpen] = useState(false);
+  const [editingSession, setEditingSession] = useState<{ id: string; hobbyId: string; date: Date } | null>(null);
 
   // Switch to register view when tab is clicked
   useEffect(() => {
@@ -103,19 +107,37 @@ const Index = () => {
       addSession({
         hobbyId,
         date,
-        durationMinutes: 30,
-        sessionType: 'deep-focus',
+        isPlanned: true,
       });
       toast({
-        title: 'Sessão registrada',
-        description: '30 minutos adicionados.',
+        title: 'Atividade planejada',
+        description: 'Clique para adicionar tempo e detalhes.',
       });
     } else {
       deleteSessionsByDay(hobbyId, date);
       toast({
-        title: 'Sessão removida',
+        title: 'Atividade removida',
       });
     }
+  };
+
+  const handleEditSession = (session: { id: string; hobbyId: string; date: Date }) => {
+    setEditingSession(session);
+    setSessionEditOpen(true);
+  };
+
+  const handleSaveSessionEdit = (sessionId: string, data: { durationMinutes: number; sessionType: string; notes?: string }) => {
+    updateSession(sessionId, {
+      ...data,
+      sessionType: data.sessionType as 'light' | 'deep-focus' | 'leisure',
+      isPlanned: false,
+    });
+    toast({
+      title: 'Atividade atualizada! 🎉',
+      description: `${data.durationMinutes} minutos registrados.`,
+    });
+    setSessionEditOpen(false);
+    setEditingSession(null);
   };
 
   const handleViewHobby = (hobbyId: string) => {
@@ -173,6 +195,7 @@ const Index = () => {
                 hobbies={hobbies}
                 sessions={sessions}
                 onToggleDay={handleToggleDay}
+                onEditSession={handleEditSession}
                 onAddHobby={() => setHobbyFormOpen(true)}
               />
             )}
@@ -216,6 +239,15 @@ const Index = () => {
         }}
         hobby={editingHobby}
         onSave={handleSaveHobby}
+      />
+
+      <SessionEditDialog
+        open={sessionEditOpen}
+        onOpenChange={setSessionEditOpen}
+        session={editingSession}
+        hobbyName={editingSession ? hobbies.find(h => h.id === editingSession.hobbyId)?.name : undefined}
+        hobbyIcon={editingSession ? hobbies.find(h => h.id === editingSession.hobbyId)?.icon : undefined}
+        onSave={handleSaveSessionEdit}
       />
     </div>
   );

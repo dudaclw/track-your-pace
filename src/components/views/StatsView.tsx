@@ -35,7 +35,7 @@ export function StatsView({ hobbies, sessions, getStreak }: StatsViewProps) {
   startDate.setDate(startDate.getDate() - getPeriodDays());
   
   const periodSessions = sessions.filter(s => new Date(s.date) >= startDate);
-  const totalMinutes = periodSessions.reduce((acc, s) => acc + s.durationMinutes, 0);
+  const totalMinutes = periodSessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
   const totalSessions = periodSessions.length;
   
   const maxStreak = hobbies.reduce((max, h) => Math.max(max, getStreak(h.id)), 0);
@@ -57,7 +57,7 @@ export function StatsView({ hobbies, sessions, getStreak }: StatsViewProps) {
       sd.setHours(0, 0, 0, 0);
       return sd.getTime() === d.getTime();
     });
-    const minutes = daySessions.reduce((acc, s) => acc + s.durationMinutes, 0);
+    const minutes = daySessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
     if (minutes === 0) return 0;
     if (minutes < 30) return 1;
     if (minutes < 60) return 2;
@@ -70,7 +70,7 @@ export function StatsView({ hobbies, sessions, getStreak }: StatsViewProps) {
     .filter(h => h.isActive)
     .map(h => {
       const hobbySessions = periodSessions.filter(s => s.hobbyId === h.id);
-      const minutes = hobbySessions.reduce((acc, s) => acc + s.durationMinutes, 0);
+      const minutes = hobbySessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
       return { hobby: h, minutes, sessions: hobbySessions.length, streak: getStreak(h.id) };
     })
     .sort((a, b) => b.minutes - a.minutes);

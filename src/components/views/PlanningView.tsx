@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Check, Circle, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, Circle, Plus, Clock } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Hobby, ActivitySession } from '@/types/hobby';
@@ -9,13 +9,14 @@ interface PlanningViewProps {
   hobbies: Hobby[];
   sessions: ActivitySession[];
   onToggleDay: (hobbyId: string, date: Date, completed: boolean) => void;
+  onEditSession: (session: { id: string; hobbyId: string; date: Date }) => void;
   onAddHobby: () => void;
 }
 
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const WEEKDAYS_FULL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 
-export function PlanningView({ hobbies, sessions, onToggleDay, onAddHobby }: PlanningViewProps) {
+export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, onAddHobby }: PlanningViewProps) {
   const [weekOffset, setWeekOffset] = useState(0);
   
   const today = new Date();
@@ -47,14 +48,23 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onAddHobby }: Pla
     return d.getTime() > t.getTime();
   };
 
-  const hasSession = (hobbyId: string, date: Date) => {
+  const getSessionForDay = (hobbyId: string, date: Date) => {
     const d = new Date(date);
     d.setHours(0, 0, 0, 0);
-    return sessions.some(s => {
+    return sessions.find(s => {
       const sd = new Date(s.date);
       sd.setHours(0, 0, 0, 0);
       return s.hobbyId === hobbyId && sd.getTime() === d.getTime();
     });
+  };
+
+  const hasSession = (hobbyId: string, date: Date) => {
+    return !!getSessionForDay(hobbyId, date);
+  };
+
+  const isPlannedOnly = (hobbyId: string, date: Date) => {
+    const session = getSessionForDay(hobbyId, date);
+    return session?.isPlanned === true || (session && !session.durationMinutes);
   };
 
   const isPlannedForDay = (hobby: Hobby, dayOfWeek: number) => {
@@ -149,29 +159,59 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onAddHobby }: Pla
               
               <div className="grid grid-cols-7 gap-1">
                 {weekDays.map((day, i) => {
-                  const completed = hasSession(hobby.id, day);
-                  const planned = isPlannedForDay(hobby, day.getDay());
+                  const session = getSessionForDay(hobby.id, day);
+                  const hasMarked = hasSession(hobby.id, day);
+                  const plannedOnly = isPlannedOnly(hobby.id, day);
+                  const hasTime = hasMarked && !plannedOnly;
+                  const routinePlanned = isPlannedForDay(hobby, day.getDay());
                   const future = isFuture(day);
                   const todayDate = isToday(day);
+
+                  const handleClick = () => {
+                    if (future) return;
+                    
+                    if (hasMarked && plannedOnly && session) {
+                      // Has a planned marker without time - open edit dialog
+                      onEditSession({ id: session.id, hobbyId: hobby.id, date: day });
+                    } else if (hasMarked && hasTime && session) {
+                      // Has time registered - open edit dialog to modify
+                      onEditSession({ id: session.id, hobbyId: hobby.id, date: day });
+                    } else {
+                      // No marker - toggle to add
+                      onToggleDay(hobby.id, day, !hasMarked);
+                    }
+                  };
+
+                  const handleLongPress = () => {
+                    if (future || !hasMarked) return;
+                    onToggleDay(hobby.id, day, false);
+                  };
                   
                   return (
                     <button
                       key={i}
-                      onClick={() => !future && onToggleDay(hobby.id, day, !completed)}
+                      onClick={handleClick}
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        handleLongPress();
+                      }}
                       disabled={future}
                       className={cn(
-                        "aspect-square rounded-lg flex items-center justify-center transition-all",
-                        completed && "bg-success/20",
-                        !completed && planned && !future && "bg-primary/10 border border-dashed border-primary/30",
-                        !completed && !planned && "bg-muted/50",
+                        "aspect-square rounded-lg flex items-center justify-center transition-all relative",
+                        hasTime && "bg-success/20",
+                        plannedOnly && "bg-amber-500/20 border border-dashed border-amber-500/50",
+                        !hasMarked && routinePlanned && !future && "bg-primary/10 border border-dashed border-primary/30",
+                        !hasMarked && !routinePlanned && "bg-muted/50",
                         future && "opacity-40 cursor-not-allowed",
-                        todayDate && !completed && "ring-2 ring-primary ring-offset-1 ring-offset-background",
+                        todayDate && !hasMarked && "ring-2 ring-primary ring-offset-1 ring-offset-background",
                         !future && "hover:scale-105 active:scale-95"
                       )}
                     >
-                      {completed ? (
+                      {hasTime ? (
                         <Check className="h-4 w-4 text-success" />
-                      ) : planned ? (
+                      ) : plannedOnly ? (
+                        <Clock className="h-3 w-3 text-amber-600" />
+                      ) : routinePlanned ? (
                         <Circle className="h-3 w-3 text-primary/50" />
                       ) : null}
                     </button>

@@ -43,10 +43,10 @@ export function RecentActivity({ sessions, hobbies }: RecentActivityProps) {
               style={{ animationDelay: `${index * 50}ms` }}
             >
               <div
-                className="h-10 w-10 rounded-lg flex items-center justify-center text-lg flex-shrink-0"
+                className="h-10 w-10 rounded-lg flex items-center justify-center text-lg flex-shrink-0 font-medium"
                 style={{ backgroundColor: `${hobby.color}20` }}
               >
-                {hobby.icon}
+                {hobby.icon || hobby.name.charAt(0).toUpperCase()}
               </div>
               
               <div className="flex-1 min-w-0">

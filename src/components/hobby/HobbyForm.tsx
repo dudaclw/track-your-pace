@@ -39,6 +39,7 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
   const [name, setName] = useState('');
   const [type, setType] = useState<HobbyType>('creative');
   const [priority, setPriority] = useState<Priority>('medium');
+  const [icon, setIcon] = useState<string>('');
   const [selectedColor, setSelectedColor] = useState(hobbyColors[0]);
   const [goalMinutes, setGoalMinutes] = useState<string>('');
   const [goalSessions, setGoalSessions] = useState<string>('');
@@ -49,6 +50,7 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
       setName(hobby.name);
       setType(hobby.type);
       setPriority(hobby.priority);
+      setIcon(hobby.icon || '');
       setSelectedColor(hobby.color);
       setGoalMinutes(hobby.goalMinutesPerWeek?.toString() || '');
       setGoalSessions(hobby.goalSessionsPerWeek?.toString() || '');
@@ -57,6 +59,7 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
       setName('');
       setType('creative');
       setPriority('medium');
+      setIcon('');
       setSelectedColor(hobbyColors[Math.floor(Math.random() * hobbyColors.length)]);
       setGoalMinutes('');
       setGoalSessions('');
@@ -78,7 +81,7 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
       type,
       priority,
       isActive: hobby?.isActive ?? true,
-      icon: hobbyTypeIcons[type],
+      icon: icon.trim() || undefined,
       color: selectedColor,
       goalMinutesPerWeek: goalMinutes ? parseInt(goalMinutes) : undefined,
       goalSessionsPerWeek: goalSessions ? parseInt(goalSessions) : undefined,
@@ -98,16 +101,29 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-5 pt-2">
-          <div className="space-y-2">
-            <Label htmlFor="name">Nome do hobby</Label>
-            <Input
-              id="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Ex: Leitura, Violão, Yoga..."
-              required
-              className="h-11"
-            />
+          <div className="grid grid-cols-[1fr,auto] gap-3">
+            <div className="space-y-2">
+              <Label htmlFor="name">Nome do hobby</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ex: Leitura, Violão, Yoga..."
+                required
+                className="h-11"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="icon">Emoji</Label>
+              <Input
+                id="icon"
+                value={icon}
+                onChange={(e) => setIcon(e.target.value)}
+                placeholder="📚"
+                className="h-11 w-16 text-center text-lg"
+                maxLength={2}
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">

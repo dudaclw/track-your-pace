@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Check, Circle, Plus, Clock } from 'lucide-re
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Hobby, ActivitySession } from '@/types/hobby';
+import { HobbyIcon } from '@/components/hobby/HobbyIcon';
 import { cn } from '@/lib/utils';
 
 interface PlanningViewProps {
@@ -141,12 +142,7 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
           {activeHobbies.map(hobby => (
             <Card key={hobby.id} className="p-4">
               <div className="flex items-center gap-3 mb-3">
-                <div 
-                  className="h-8 w-8 rounded-lg flex items-center justify-center text-base"
-                  style={{ backgroundColor: `${hobby.color}20` }}
-                >
-                  {hobby.icon}
-                </div>
+                <HobbyIcon icon={hobby.icon} name={hobby.name} color={hobby.color} size="sm" />
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-sm truncate">{hobby.name}</p>
                   {hobby.routineDays && hobby.routineDays.length > 0 && (

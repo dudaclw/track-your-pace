@@ -2,6 +2,7 @@ import { Check, Clock, Flame, ChevronRight } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Hobby, ActivitySession } from '@/types/hobby';
+import { HobbyIcon } from '@/components/hobby/HobbyIcon';
 import { cn } from '@/lib/utils';
 
 interface TodayViewProps {
@@ -106,17 +107,13 @@ export function TodayView({ hobbies, sessions, onLogActivity, onViewHobby, getSt
                   )}
                 >
                   <div className="flex items-center gap-3">
-                    <div 
-                      className={cn(
-                        "h-10 w-10 rounded-xl flex items-center justify-center text-lg",
-                        completed 
-                          ? "bg-success/20" 
-                          : "bg-muted"
-                      )}
-                      style={{ backgroundColor: completed ? undefined : `${hobby.color}20` }}
-                    >
-                      {completed ? <Check className="h-5 w-5 text-success" /> : hobby.icon}
-                    </div>
+                    {completed ? (
+                      <div className="h-10 w-10 rounded-xl flex items-center justify-center bg-success/20">
+                        <Check className="h-5 w-5 text-success" />
+                      </div>
+                    ) : (
+                      <HobbyIcon icon={hobby.icon} name={hobby.name} color={hobby.color} />
+                    )}
                     <div className="flex-1 min-w-0">
                       <p className={cn(
                         "font-medium truncate",
@@ -164,12 +161,7 @@ export function TodayView({ hobbies, sessions, onLogActivity, onViewHobby, getSt
             onClick={() => onViewHobby(lastSessionHobby.id)}
           >
             <div className="flex items-center gap-3">
-              <div 
-                className="h-10 w-10 rounded-xl flex items-center justify-center text-lg"
-                style={{ backgroundColor: `${lastSessionHobby.color}20` }}
-              >
-                {lastSessionHobby.icon}
-              </div>
+              <HobbyIcon icon={lastSessionHobby.icon} name={lastSessionHobby.name} color={lastSessionHobby.color} />
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{lastSessionHobby.name}</p>
                 <p className="text-xs text-muted-foreground">

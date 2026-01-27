@@ -8,7 +8,7 @@ export interface Hobby {
   type: HobbyType;
   priority: Priority;
   isActive: boolean;
-  icon: string;
+  icon?: string; // Optional - user can add emoji as customization
   color: string;
   goalMinutesPerWeek?: number;
   goalSessionsPerWeek?: number;

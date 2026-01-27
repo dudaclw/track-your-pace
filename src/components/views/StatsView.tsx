@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Clock, Target, Flame, TrendingUp } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Hobby, ActivitySession } from '@/types/hobby';
+import { HobbyIcon } from '@/components/hobby/HobbyIcon';
 import { cn } from '@/lib/utils';
 
 interface StatsViewProps {
@@ -198,12 +199,7 @@ export function StatsView({ hobbies, sessions, getStreak }: StatsViewProps) {
             {hobbyStats.map(({ hobby, minutes, sessions, streak }) => (
               <Card key={hobby.id} className="p-4">
                 <div className="flex items-center gap-3">
-                  <div 
-                    className="h-10 w-10 rounded-xl flex items-center justify-center text-lg"
-                    style={{ backgroundColor: `${hobby.color}20` }}
-                  >
-                    {hobby.icon}
-                  </div>
+                  <HobbyIcon icon={hobby.icon} name={hobby.name} color={hobby.color} />
                   <div className="flex-1 min-w-0">
                     <p className="font-medium truncate">{hobby.name}</p>
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">

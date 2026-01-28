@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Hobby, HobbyType, Priority, hobbyTypeLabels, priorityLabels, hobbyTypeIcons, hobbyColors } from '@/types/hobby';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -17,6 +16,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+import { IconPicker } from './IconPicker';
+import { Input } from '@/components/ui/input';
 
 interface HobbyFormProps {
   open: boolean;
@@ -44,6 +45,7 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
   const [goalMinutes, setGoalMinutes] = useState<string>('');
   const [goalSessions, setGoalSessions] = useState<string>('');
   const [routineDays, setRoutineDays] = useState<number[]>([]);
+  const [iconPickerOpen, setIconPickerOpen] = useState(false);
 
   useEffect(() => {
     if (hobby) {
@@ -114,17 +116,23 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="icon">Emoji</Label>
-              <Input
-                id="icon"
-                value={icon}
-                onChange={(e) => setIcon(e.target.value)}
-                placeholder="📚"
-                className="h-11 w-16 text-center text-lg"
-                maxLength={2}
-              />
+              <Label>Ícone</Label>
+              <button
+                type="button"
+                onClick={() => setIconPickerOpen(true)}
+                className="h-11 w-16 rounded-md border border-input bg-background flex items-center justify-center text-lg hover:bg-accent transition-colors"
+              >
+                {icon || <span className="text-muted-foreground text-sm">+</span>}
+              </button>
             </div>
           </div>
+
+          <IconPicker
+            open={iconPickerOpen}
+            onOpenChange={setIconPickerOpen}
+            selectedIcon={icon}
+            onSelectIcon={setIcon}
+          />
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">

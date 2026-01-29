@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Check, Circle, Plus, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, Circle, Plus, Clock, X } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Hobby, ActivitySession } from '@/types/hobby';
@@ -19,6 +19,7 @@ const WEEKDAYS_FULL = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira
 
 export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, onAddHobby }: PlanningViewProps) {
   const [weekOffset, setWeekOffset] = useState(0);
+  const [selectedDayIndex, setSelectedDayIndex] = useState<number | null>(null);
   
   const today = new Date();
   const startOfWeek = new Date(today);
@@ -32,6 +33,7 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
   });
 
   const activeHobbies = hobbies.filter(h => h.isActive);
+  const selectedDay = selectedDayIndex !== null ? weekDays[selectedDayIndex] : null;
 
   const isToday = (date: Date) => {
     const t = new Date();
@@ -82,6 +84,32 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
     return `${start.getDate()}/${start.getMonth() + 1} - ${end.getDate()}/${end.getMonth() + 1}`;
   };
 
+  const navigateDay = (direction: 'prev' | 'next') => {
+    if (selectedDayIndex === null) return;
+    
+    if (direction === 'prev') {
+      if (selectedDayIndex > 0) {
+        setSelectedDayIndex(selectedDayIndex - 1);
+      } else {
+        // Go to previous week, last day
+        setWeekOffset(prev => prev - 1);
+        setSelectedDayIndex(6);
+      }
+    } else {
+      if (selectedDayIndex < 6) {
+        setSelectedDayIndex(selectedDayIndex + 1);
+      } else {
+        // Go to next week, first day
+        setWeekOffset(prev => prev + 1);
+        setSelectedDayIndex(0);
+      }
+    }
+  };
+
+  const selectDay = (index: number) => {
+    setSelectedDayIndex(selectedDayIndex === index ? null : index);
+  };
+
   return (
     <div className="px-4 pb-24 space-y-5">
       {/* Week Selector */}
@@ -89,7 +117,10 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => setWeekOffset(prev => prev - 1)}
+          onClick={() => {
+            setWeekOffset(prev => prev - 1);
+            setSelectedDayIndex(null);
+          }}
         >
           <ChevronLeft className="h-5 w-5" />
         </Button>
@@ -97,20 +128,26 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => setWeekOffset(prev => prev + 1)}
+          onClick={() => {
+            setWeekOffset(prev => prev + 1);
+            setSelectedDayIndex(null);
+          }}
         >
           <ChevronRight className="h-5 w-5" />
         </Button>
       </div>
 
-      {/* Week Overview */}
+      {/* Week Overview - Clickable days */}
       <div className="grid grid-cols-7 gap-1">
         {weekDays.map((day, i) => (
-          <div 
+          <button 
             key={i}
+            onClick={() => selectDay(i)}
             className={cn(
-              "text-center py-2 rounded-lg",
-              isToday(day) && "bg-primary/10"
+              "text-center py-2 rounded-lg transition-all",
+              isToday(day) && "bg-primary/10",
+              selectedDayIndex === i && "ring-2 ring-primary bg-primary/5",
+              "hover:bg-muted/50"
             )}
           >
             <p className="text-[10px] text-muted-foreground font-medium">
@@ -118,15 +155,120 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
             </p>
             <p className={cn(
               "text-sm font-bold",
-              isToday(day) && "text-primary"
+              isToday(day) && "text-primary",
+              selectedDayIndex === i && "text-primary"
             )}>
               {day.getDate()}
             </p>
-          </div>
+          </button>
         ))}
       </div>
 
-      {/* Hobbies by day */}
+      {/* Selected Day Detail View */}
+      {selectedDay && (
+        <Card className="p-4 border-primary/30 bg-primary/5">
+          <div className="flex items-center justify-between mb-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => navigateDay('prev')}
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <div className="text-center">
+              <p className="font-semibold">{WEEKDAYS_FULL[selectedDayIndex!]}</p>
+              <p className="text-xs text-muted-foreground">
+                {selectedDay.getDate()}/{selectedDay.getMonth() + 1}/{selectedDay.getFullYear()}
+              </p>
+            </div>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => navigateDay('next')}
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => setSelectedDayIndex(null)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+
+          {activeHobbies.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              Nenhum hobby ativo
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {activeHobbies.map(hobby => {
+                const session = getSessionForDay(hobby.id, selectedDay);
+                const hasMarked = hasSession(hobby.id, selectedDay);
+                const plannedOnly = isPlannedOnly(hobby.id, selectedDay);
+                const hasTime = hasMarked && !plannedOnly;
+                const routinePlanned = isPlannedForDay(hobby, selectedDay.getDay());
+                const future = isFuture(selectedDay);
+
+                const handleClick = () => {
+                  if (future) return;
+                  
+                  if (hasMarked && session) {
+                    onEditSession({ id: session.id, hobbyId: hobby.id, date: selectedDay });
+                  } else {
+                    onToggleDay(hobby.id, selectedDay, true);
+                  }
+                };
+
+                return (
+                  <button
+                    key={hobby.id}
+                    onClick={handleClick}
+                    disabled={future}
+                    className={cn(
+                      "w-full flex items-center gap-3 p-3 rounded-lg transition-all",
+                      hasTime && "bg-success/20 border border-success/30",
+                      plannedOnly && "bg-amber-500/20 border border-dashed border-amber-500/50",
+                      !hasMarked && routinePlanned && !future && "bg-muted/50 border border-dashed border-primary/30",
+                      !hasMarked && !routinePlanned && "bg-muted/30",
+                      future && "opacity-40 cursor-not-allowed",
+                      !future && "hover:scale-[1.01] active:scale-[0.99]"
+                    )}
+                  >
+                    <HobbyIcon icon={hobby.icon} name={hobby.name} color={hobby.color} size="sm" />
+                    <div className="flex-1 text-left">
+                      <p className="font-medium text-sm">{hobby.name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {hasTime && "✓ Concluído com tempo"}
+                        {plannedOnly && "⏱ Planejado"}
+                        {!hasMarked && routinePlanned && "○ Dia de rotina"}
+                        {!hasMarked && !routinePlanned && "Não planejado"}
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-center w-8 h-8">
+                      {hasTime ? (
+                        <Check className="h-5 w-5 text-success" />
+                      ) : plannedOnly ? (
+                        <Clock className="h-4 w-4 text-amber-600" />
+                      ) : routinePlanned ? (
+                        <Circle className="h-4 w-4 text-primary/50" />
+                      ) : null}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+      )}
+
+      {/* Hobbies by day - Grid view */}
       {activeHobbies.length === 0 ? (
         <Card className="p-6 text-center">
           <p className="text-muted-foreground text-sm mb-3">
@@ -197,6 +339,7 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
                         !hasMarked && !routinePlanned && "bg-muted/50",
                         future && "opacity-40 cursor-not-allowed",
                         todayDate && !hasMarked && "ring-2 ring-primary ring-offset-1 ring-offset-background",
+                        selectedDayIndex === i && "ring-2 ring-primary",
                         !future && "hover:scale-105 active:scale-95"
                       )}
                     >

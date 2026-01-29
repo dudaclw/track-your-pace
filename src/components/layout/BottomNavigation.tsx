@@ -1,7 +1,7 @@
-import { Home, Calendar, Plus, BarChart3, User } from 'lucide-react';
+import { Home, Calendar, BarChart3, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-export type TabId = 'hoje' | 'planejamento' | 'registrar' | 'estatisticas' | 'perfil';
+export type TabId = 'hoje' | 'diario' | 'estatisticas' | 'perfil';
 
 interface BottomNavigationProps {
   activeTab: TabId;
@@ -10,8 +10,7 @@ interface BottomNavigationProps {
 
 const tabs = [
   { id: 'hoje' as TabId, label: 'Hoje', icon: Home },
-  { id: 'planejamento' as TabId, label: 'Planejar', icon: Calendar },
-  { id: 'registrar' as TabId, label: 'Registrar', icon: Plus, isMain: true },
+  { id: 'diario' as TabId, label: 'Diário', icon: Calendar, isMain: true },
   { id: 'estatisticas' as TabId, label: 'Stats', icon: BarChart3 },
   { id: 'perfil' as TabId, label: 'Perfil', icon: User },
 ];

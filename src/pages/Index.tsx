@@ -4,7 +4,6 @@ import { Hobby } from '@/types/hobby';
 import { BottomNavigation, TabId } from '@/components/layout/BottomNavigation';
 import { MobileHeader } from '@/components/layout/MobileHeader';
 import { TodayView } from '@/components/views/TodayView';
-import { RegisterView } from '@/components/views/RegisterView';
 import { PlanningView } from '@/components/views/PlanningView';
 import { StatsView } from '@/components/views/StatsView';
 import { ProfileView } from '@/components/views/ProfileView';
@@ -35,9 +34,9 @@ const Index = () => {
   const [sessionEditOpen, setSessionEditOpen] = useState(false);
   const [editingSession, setEditingSession] = useState<{ id: string; hobbyId: string; date: Date } | null>(null);
 
-  // Switch to register view when tab is clicked
+  // Reset selected hobby when switching tabs
   useEffect(() => {
-    if (activeTab === 'registrar') {
+    if (activeTab === 'diario') {
       setSelectedHobbyId(null);
     }
   }, [activeTab]);
@@ -86,7 +85,7 @@ const Index = () => {
 
   const handleLogActivity = (hobbyId?: string) => {
     setSelectedHobbyId(hobbyId || null);
-    setActiveTab('registrar');
+    setActiveTab('diario');
   };
 
   const handleSaveActivity = (activityData: Parameters<typeof addSession>[0]) => {
@@ -147,8 +146,7 @@ const Index = () => {
 
   const getHeaderTitle = () => {
     switch (activeTab) {
-      case 'planejamento': return 'Planejamento';
-      case 'registrar': return 'Registrar Atividade';
+      case 'diario': return 'Diário';
       case 'estatisticas': return 'Estatísticas';
       case 'perfil': return 'Perfil';
       default: return undefined;
@@ -190,21 +188,13 @@ const Index = () => {
               />
             )}
 
-            {activeTab === 'planejamento' && (
+            {activeTab === 'diario' && (
               <PlanningView
                 hobbies={hobbies}
                 sessions={sessions}
                 onToggleDay={handleToggleDay}
                 onEditSession={handleEditSession}
                 onAddHobby={() => setHobbyFormOpen(true)}
-              />
-            )}
-
-            {activeTab === 'registrar' && (
-              <RegisterView
-                hobbies={hobbies}
-                preSelectedHobbyId={selectedHobbyId}
-                onSave={handleSaveActivity}
               />
             )}
 

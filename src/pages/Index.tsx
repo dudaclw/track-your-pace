@@ -27,7 +27,7 @@ const Index = () => {
     getStreak,
   } = useHobbies();
 
-  const [activeTab, setActiveTab] = useState<TabId>('hoje');
+  const [activeTab, setActiveTab] = useState<TabId>('resumo');
   const [hobbyFormOpen, setHobbyFormOpen] = useState(false);
   const [editingHobby, setEditingHobby] = useState<Hobby | null>(null);
   const [selectedHobbyId, setSelectedHobbyId] = useState<string | null>(null);
@@ -98,7 +98,7 @@ const Index = () => {
         : 'Sessão registrada.',
     });
     setSelectedHobbyId(null);
-    setActiveTab('hoje');
+    setActiveTab('resumo');
   };
 
   const handleToggleDay = (hobbyId: string, date: Date, completed: boolean) => {
@@ -141,13 +141,13 @@ const Index = () => {
 
   const handleViewHobby = (hobbyId: string) => {
     // Navigate to hobby detail or stats
-    setActiveTab('estatisticas');
+    setActiveTab('historico');
   };
 
   const getHeaderTitle = () => {
     switch (activeTab) {
       case 'diario': return 'Diário';
-      case 'estatisticas': return 'Estatísticas';
+      case 'historico': return 'Histórico';
       case 'perfil': return 'Perfil';
       default: return undefined;
     }
@@ -162,23 +162,23 @@ const Index = () => {
   }
 
   // Show empty state only on today tab when no hobbies
-  const showEmptyState = hobbies.length === 0 && activeTab === 'hoje';
+  const showEmptyState = hobbies.length === 0 && activeTab === 'resumo';
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-24"> {/* RF-17: Reserve space for bottom nav */}
       <MobileHeader 
         title={getHeaderTitle()}
-        subtitle={activeTab === 'hoje' ? undefined : undefined}
+        subtitle={activeTab === 'resumo' ? undefined : undefined}
       />
 
       <main className="animate-fade-in">
         {showEmptyState ? (
-          <div className="px-4 pb-24">
+          <div className="px-4">
             <EmptyState onAddHobby={() => setHobbyFormOpen(true)} />
           </div>
         ) : (
           <>
-            {activeTab === 'hoje' && (
+            {activeTab === 'resumo' && (
               <TodayView
                 hobbies={hobbies}
                 sessions={sessions}
@@ -198,7 +198,7 @@ const Index = () => {
               />
             )}
 
-            {activeTab === 'estatisticas' && (
+            {activeTab === 'historico' && (
               <StatsView
                 hobbies={hobbies}
                 sessions={sessions}

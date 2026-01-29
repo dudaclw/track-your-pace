@@ -268,8 +268,8 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
         </Card>
       )}
 
-      {/* Empty state when no hobbies */}
-      {activeHobbies.length === 0 && !selectedDay && (
+      {/* Hobbies by day - Grid view */}
+      {activeHobbies.length === 0 ? (
         <Card className="p-6 text-center">
           <p className="text-muted-foreground text-sm mb-3">
             Nenhum hobby ativo
@@ -279,15 +279,84 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
             Criar hobby
           </Button>
         </Card>
-      )}
+      ) : (
+        <div className="space-y-3">
+          {activeHobbies.map(hobby => (
+            <Card key={hobby.id} className="p-4">
+              <div className="flex items-center gap-3 mb-3">
+                <HobbyIcon icon={hobby.icon} name={hobby.name} color={hobby.color} size="sm" />
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-sm truncate">{hobby.name}</p>
+                  {hobby.routineDays && hobby.routineDays.length > 0 && (
+                    <p className="text-[10px] text-muted-foreground">
+                      Rotina: {hobby.routineDays.map(d => WEEKDAYS[d]).join(', ')}
+                    </p>
+                  )}
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-7 gap-1">
+                {weekDays.map((day, i) => {
+                  const session = getSessionForDay(hobby.id, day);
+                  const hasMarked = hasSession(hobby.id, day);
+                  const plannedOnly = isPlannedOnly(hobby.id, day);
+                  const hasTime = hasMarked && !plannedOnly;
+                  const routinePlanned = isPlannedForDay(hobby, day.getDay());
+                  const future = isFuture(day);
+                  const todayDate = isToday(day);
 
-      {/* Prompt to select a day when no day is selected */}
-      {activeHobbies.length > 0 && !selectedDay && (
-        <Card className="p-6 text-center">
-          <p className="text-muted-foreground text-sm">
-            Selecione um dia acima para ver e gerenciar suas atividades
-          </p>
-        </Card>
+                  const handleClick = () => {
+                    if (future) return;
+                    
+                    if (hasMarked && plannedOnly && session) {
+                      onEditSession({ id: session.id, hobbyId: hobby.id, date: day });
+                    } else if (hasMarked && hasTime && session) {
+                      onEditSession({ id: session.id, hobbyId: hobby.id, date: day });
+                    } else {
+                      onToggleDay(hobby.id, day, !hasMarked);
+                    }
+                  };
+
+                  const handleLongPress = () => {
+                    if (future || !hasMarked) return;
+                    onToggleDay(hobby.id, day, false);
+                  };
+                  
+                  return (
+                    <button
+                      key={i}
+                      onClick={handleClick}
+                      onContextMenu={(e) => {
+                        e.preventDefault();
+                        handleLongPress();
+                      }}
+                      disabled={future}
+                      className={cn(
+                        "aspect-square rounded-lg flex items-center justify-center transition-all relative",
+                        hasTime && "bg-success/20",
+                        plannedOnly && "bg-amber-500/20 border border-dashed border-amber-500/50",
+                        !hasMarked && routinePlanned && !future && "bg-primary/10 border border-dashed border-primary/30",
+                        !hasMarked && !routinePlanned && "bg-muted/50",
+                        future && "opacity-40 cursor-not-allowed",
+                        todayDate && !hasMarked && "ring-2 ring-primary ring-offset-1 ring-offset-background",
+                        selectedDayIndex === i && "ring-2 ring-primary",
+                        !future && "hover:scale-105 active:scale-95"
+                      )}
+                    >
+                      {hasTime ? (
+                        <Check className="h-4 w-4 text-success" />
+                      ) : plannedOnly ? (
+                        <Clock className="h-3 w-3 text-amber-600" />
+                      ) : routinePlanned ? (
+                        <Circle className="h-3 w-3 text-primary/50" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </Card>
+          ))}
+        </div>
       )}
     </div>
   );

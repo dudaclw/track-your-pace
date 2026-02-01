@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { ChevronLeft, ChevronRight, Check, Circle, Plus, Clock, X } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -16,6 +16,140 @@ interface PlanningViewProps {
 
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const WEEKDAYS_FULL = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+
+const LONG_PRESS_DURATION = 500; // ms
+
+// Custom hook for long press detection
+function useLongPress(
+  onLongPress: () => void,
+  onClick: () => void,
+  { isDisabled = false }: { isDisabled?: boolean } = {}
+) {
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isLongPressRef = useRef(false);
+
+  const start = useCallback(() => {
+    if (isDisabled) return;
+    isLongPressRef.current = false;
+    timerRef.current = setTimeout(() => {
+      isLongPressRef.current = true;
+      onLongPress();
+    }, LONG_PRESS_DURATION);
+  }, [onLongPress, isDisabled]);
+
+  const clear = useCallback((shouldTriggerClick = true) => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    if (shouldTriggerClick && !isLongPressRef.current && !isDisabled) {
+      onClick();
+    }
+  }, [onClick, isDisabled]);
+
+  const cancel = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    isLongPressRef.current = false;
+  }, []);
+
+  return {
+    onTouchStart: start,
+    onTouchEnd: () => clear(true),
+    onTouchCancel: cancel,
+    onMouseDown: start,
+    onMouseUp: () => clear(true),
+    onMouseLeave: cancel,
+  };
+}
+
+// Separate component for the day cell to use the hook properly
+function DayCell({
+  hobby,
+  day,
+  dayIndex,
+  hasMarked,
+  hasTime,
+  plannedOnly,
+  routinePlanned,
+  future,
+  todayDate,
+  selectedDayIndex,
+  session,
+  onToggleDay,
+  onEditSession,
+}: {
+  hobby: Hobby;
+  day: Date;
+  dayIndex: number;
+  hasMarked: boolean;
+  hasTime: boolean;
+  plannedOnly: boolean;
+  routinePlanned: boolean;
+  future: boolean;
+  todayDate: boolean;
+  selectedDayIndex: number | null;
+  session: ActivitySession | undefined;
+  onToggleDay: (hobbyId: string, date: Date, completed: boolean) => void;
+  onEditSession: (session: { id: string; hobbyId: string; date: Date }) => void;
+}) {
+  const handleClick = useCallback(() => {
+    if (future) return;
+    
+    if (hasMarked && plannedOnly && session) {
+      onEditSession({ id: session.id, hobbyId: hobby.id, date: day });
+    } else if (hasMarked && hasTime && session) {
+      onEditSession({ id: session.id, hobbyId: hobby.id, date: day });
+    } else {
+      onToggleDay(hobby.id, day, !hasMarked);
+    }
+  }, [future, hasMarked, plannedOnly, hasTime, session, hobby.id, day, onToggleDay, onEditSession]);
+
+  const handleLongPress = useCallback(() => {
+    if (future || !hasMarked) return;
+    // Haptic feedback on supported devices
+    if (navigator.vibrate) {
+      navigator.vibrate(50);
+    }
+    onToggleDay(hobby.id, day, false);
+  }, [future, hasMarked, hobby.id, day, onToggleDay]);
+
+  const longPressHandlers = useLongPress(handleLongPress, handleClick, { isDisabled: future });
+
+  return (
+    <button
+      {...longPressHandlers}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        if (!future && hasMarked) {
+          handleLongPress();
+        }
+      }}
+      disabled={future}
+      className={cn(
+        "aspect-square rounded-lg flex items-center justify-center transition-all relative touch-none select-none",
+        hasTime && "bg-success/20",
+        plannedOnly && "bg-amber-500/20 border border-dashed border-amber-500/50",
+        !hasMarked && routinePlanned && !future && "bg-primary/10 border border-dashed border-primary/30",
+        !hasMarked && !routinePlanned && "bg-muted/50",
+        future && "opacity-40 cursor-not-allowed",
+        todayDate && !hasMarked && "ring-2 ring-primary ring-offset-1 ring-offset-background",
+        selectedDayIndex === dayIndex && "ring-2 ring-primary",
+        !future && "hover:scale-105 active:scale-95"
+      )}
+    >
+      {hasTime ? (
+        <Check className="h-4 w-4 text-success" />
+      ) : plannedOnly ? (
+        <Clock className="h-3 w-3 text-amber-600" />
+      ) : routinePlanned ? (
+        <Circle className="h-3 w-3 text-primary/50" />
+      ) : null}
+    </button>
+  );
+}
 
 export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, onAddHobby }: PlanningViewProps) {
   const [weekOffset, setWeekOffset] = useState(0);
@@ -226,45 +360,35 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
                   }
                 };
 
+                const handleLongPress = () => {
+                  if (future || !hasMarked) return;
+                  if (navigator.vibrate) {
+                    navigator.vibrate(50);
+                  }
+                  onToggleDay(hobby.id, selectedDay, false);
+                };
+
                 return (
-                  <button
+                  <DayDetailItem
                     key={hobby.id}
+                    hobby={hobby}
+                    hasMarked={hasMarked}
+                    hasTime={hasTime}
+                    plannedOnly={plannedOnly}
+                    routinePlanned={routinePlanned}
+                    future={future}
                     onClick={handleClick}
-                    disabled={future}
-                    className={cn(
-                      "w-full flex items-center gap-3 p-3 rounded-lg transition-all",
-                      hasTime && "bg-success/20 border border-success/30",
-                      plannedOnly && "bg-amber-500/20 border border-dashed border-amber-500/50",
-                      !hasMarked && routinePlanned && !future && "bg-muted/50 border border-dashed border-primary/30",
-                      !hasMarked && !routinePlanned && "bg-muted/30",
-                      future && "opacity-40 cursor-not-allowed",
-                      !future && "hover:scale-[1.01] active:scale-[0.99]"
-                    )}
-                  >
-                    <HobbyIcon icon={hobby.icon} name={hobby.name} color={hobby.color} size="sm" />
-                    <div className="flex-1 text-left">
-                      <p className="font-medium text-sm">{hobby.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {hasTime && "✓ Concluído com tempo"}
-                        {plannedOnly && "⏱ Planejado"}
-                        {!hasMarked && routinePlanned && "○ Dia de rotina"}
-                        {!hasMarked && !routinePlanned && "Não planejado"}
-                      </p>
-                    </div>
-                    <div className="flex items-center justify-center w-8 h-8">
-                      {hasTime ? (
-                        <Check className="h-5 w-5 text-success" />
-                      ) : plannedOnly ? (
-                        <Clock className="h-4 w-4 text-amber-600" />
-                      ) : routinePlanned ? (
-                        <Circle className="h-4 w-4 text-primary/50" />
-                      ) : null}
-                    </div>
-                  </button>
+                    onLongPress={handleLongPress}
+                  />
                 );
               })}
             </div>
           )}
+          
+          {/* Long press hint */}
+          <p className="text-[10px] text-muted-foreground text-center mt-3">
+            Segure para desmarcar
+          </p>
         </Card>
       )}
 
@@ -304,60 +428,101 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
                   const routinePlanned = isPlannedForDay(hobby, day.getDay());
                   const future = isFuture(day);
                   const todayDate = isToday(day);
-
-                  const handleClick = () => {
-                    if (future) return;
-                    
-                    if (hasMarked && plannedOnly && session) {
-                      onEditSession({ id: session.id, hobbyId: hobby.id, date: day });
-                    } else if (hasMarked && hasTime && session) {
-                      onEditSession({ id: session.id, hobbyId: hobby.id, date: day });
-                    } else {
-                      onToggleDay(hobby.id, day, !hasMarked);
-                    }
-                  };
-
-                  const handleLongPress = () => {
-                    if (future || !hasMarked) return;
-                    onToggleDay(hobby.id, day, false);
-                  };
                   
                   return (
-                    <button
+                    <DayCell
                       key={i}
-                      onClick={handleClick}
-                      onContextMenu={(e) => {
-                        e.preventDefault();
-                        handleLongPress();
-                      }}
-                      disabled={future}
-                      className={cn(
-                        "aspect-square rounded-lg flex items-center justify-center transition-all relative",
-                        hasTime && "bg-success/20",
-                        plannedOnly && "bg-amber-500/20 border border-dashed border-amber-500/50",
-                        !hasMarked && routinePlanned && !future && "bg-primary/10 border border-dashed border-primary/30",
-                        !hasMarked && !routinePlanned && "bg-muted/50",
-                        future && "opacity-40 cursor-not-allowed",
-                        todayDate && !hasMarked && "ring-2 ring-primary ring-offset-1 ring-offset-background",
-                        selectedDayIndex === i && "ring-2 ring-primary",
-                        !future && "hover:scale-105 active:scale-95"
-                      )}
-                    >
-                      {hasTime ? (
-                        <Check className="h-4 w-4 text-success" />
-                      ) : plannedOnly ? (
-                        <Clock className="h-3 w-3 text-amber-600" />
-                      ) : routinePlanned ? (
-                        <Circle className="h-3 w-3 text-primary/50" />
-                      ) : null}
-                    </button>
+                      hobby={hobby}
+                      day={day}
+                      dayIndex={i}
+                      hasMarked={hasMarked}
+                      hasTime={hasTime}
+                      plannedOnly={plannedOnly}
+                      routinePlanned={routinePlanned}
+                      future={future}
+                      todayDate={todayDate}
+                      selectedDayIndex={selectedDayIndex}
+                      session={session}
+                      onToggleDay={onToggleDay}
+                      onEditSession={onEditSession}
+                    />
                   );
                 })}
               </div>
+              
+              {/* Long press hint for grid */}
+              <p className="text-[10px] text-muted-foreground text-center mt-2">
+                Segure para desmarcar
+              </p>
             </Card>
           ))}
         </div>
       )}
     </div>
+  );
+}
+
+// Component for day detail list items with long press support
+function DayDetailItem({
+  hobby,
+  hasMarked,
+  hasTime,
+  plannedOnly,
+  routinePlanned,
+  future,
+  onClick,
+  onLongPress,
+}: {
+  hobby: Hobby;
+  hasMarked: boolean;
+  hasTime: boolean;
+  plannedOnly: boolean;
+  routinePlanned: boolean;
+  future: boolean;
+  onClick: () => void;
+  onLongPress: () => void;
+}) {
+  const longPressHandlers = useLongPress(onLongPress, onClick, { isDisabled: future });
+
+  return (
+    <button
+      {...longPressHandlers}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        if (!future && hasMarked) {
+          onLongPress();
+        }
+      }}
+      disabled={future}
+      className={cn(
+        "w-full flex items-center gap-3 p-3 rounded-lg transition-all touch-none select-none",
+        hasTime && "bg-success/20 border border-success/30",
+        plannedOnly && "bg-amber-500/20 border border-dashed border-amber-500/50",
+        !hasMarked && routinePlanned && !future && "bg-muted/50 border border-dashed border-primary/30",
+        !hasMarked && !routinePlanned && "bg-muted/30",
+        future && "opacity-40 cursor-not-allowed",
+        !future && "hover:scale-[1.01] active:scale-[0.99]"
+      )}
+    >
+      <HobbyIcon icon={hobby.icon} name={hobby.name} color={hobby.color} size="sm" />
+      <div className="flex-1 text-left">
+        <p className="font-medium text-sm">{hobby.name}</p>
+        <p className="text-xs text-muted-foreground">
+          {hasTime && "✓ Concluído com tempo"}
+          {plannedOnly && "⏱ Planejado"}
+          {!hasMarked && routinePlanned && "○ Dia de rotina"}
+          {!hasMarked && !routinePlanned && "Não planejado"}
+        </p>
+      </div>
+      <div className="flex items-center justify-center w-8 h-8">
+        {hasTime ? (
+          <Check className="h-5 w-5 text-success" />
+        ) : plannedOnly ? (
+          <Clock className="h-4 w-4 text-amber-600" />
+        ) : routinePlanned ? (
+          <Circle className="h-4 w-4 text-primary/50" />
+        ) : null}
+      </div>
+    </button>
   );
 }

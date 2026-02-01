@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Edit2, Trash2, ToggleLeft, ToggleRight, Moon, Sun, Save, Loader2, Pencil, X } from 'lucide-react';
+import { Plus, Edit2, Trash2, ToggleLeft, ToggleRight, Moon, Sun, Save, Loader2, Pencil, X, Check } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -17,6 +17,8 @@ import { GoalsDisplay } from '@/components/profile/GoalsDisplay';
 import { ProfileSkeleton } from '@/components/profile/ProfileSkeleton';
 import { ProfileError } from '@/components/profile/ProfileError';
 import { toast } from 'sonner';
+
+type EditingSection = 'none' | 'profile' | 'preferences' | 'goals';
 
 interface ProfileViewProps {
   hobbies: Hobby[];
@@ -49,9 +51,11 @@ export function ProfileView({
     retry,
   } = useProfile();
 
-  const [isEditing, setIsEditing] = useState(false);
+  const [editingSection, setEditingSection] = useState<EditingSection>('none');
   const [hasChanges, setHasChanges] = useState(false);
   const [initialState, setInitialState] = useState<string | null>(null);
+
+  const isEditing = editingSection !== 'none';
 
   // Track changes only in edit mode
   useEffect(() => {
@@ -79,8 +83,8 @@ export function ProfileView({
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [isEditing, hasChanges]);
 
-  const handleEnterEditMode = useCallback(() => {
-    setIsEditing(true);
+  const handleEnterEditMode = useCallback((section: EditingSection) => {
+    setEditingSection(section);
     setInitialState(null);
     setHasChanges(false);
   }, []);
@@ -90,7 +94,7 @@ export function ProfileView({
       const confirmed = window.confirm('Você tem alterações não salvas. Deseja descartá-las?');
       if (!confirmed) return;
     }
-    setIsEditing(false);
+    setEditingSection('none');
     setInitialState(null);
     setHasChanges(false);
     // Reload profile to reset changes
@@ -100,12 +104,12 @@ export function ProfileView({
   const handleSave = useCallback(async () => {
     const success = await saveProfile();
     if (success) {
-      toast.success('Perfil salvo com sucesso!');
-      setIsEditing(false);
+      toast.success('Alterações salvas com sucesso!');
+      setEditingSection('none');
       setInitialState(null);
       setHasChanges(false);
     } else {
-      toast.error('Erro ao salvar perfil');
+      toast.error('Erro ao salvar alterações');
     }
   }, [saveProfile]);
 
@@ -123,36 +127,67 @@ export function ProfileView({
     return null;
   }
 
+  const SectionHeader = ({ 
+    title, 
+    section, 
+    isCurrentlyEditing 
+  }: { 
+    title: string; 
+    section: EditingSection; 
+    isCurrentlyEditing: boolean;
+  }) => (
+    <div className="flex items-center justify-between mb-3">
+      <h2 className="font-display text-lg font-semibold">
+        {isCurrentlyEditing ? `Editar ${title}` : title}
+      </h2>
+      {!isEditing ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => handleEnterEditMode(section)}
+          className="h-8 w-8"
+        >
+          <Pencil className="h-4 w-4" />
+        </Button>
+      ) : isCurrentlyEditing ? (
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleCancelEdit}
+            className="h-8 w-8"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={handleSave}
+            disabled={isSaving || !hasChanges}
+            className="h-8 w-8 text-success"
+          >
+            {isSaving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Check className="h-4 w-4" />
+            )}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+
   return (
     <div className="px-4 pb-24 space-y-5">
-      {/* Profile Header with Edit Button */}
+      {/* Profile Header */}
       <section>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="font-display text-lg font-semibold">
-            {isEditing ? 'Editar Perfil' : 'Meu Perfil'}
-          </h2>
-          {!isEditing ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleEnterEditMode}
-              className="h-9 w-9"
-            >
-              <Pencil className="h-5 w-5" />
-            </Button>
-          ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleCancelEdit}
-              className="h-9 w-9"
-            >
-              <X className="h-5 w-5" />
-            </Button>
-          )}
-        </div>
+        <SectionHeader 
+          title="Meu Perfil" 
+          section="profile" 
+          isCurrentlyEditing={editingSection === 'profile'} 
+        />
         <Card className="p-4">
-          {isEditing ? (
+          {editingSection === 'profile' ? (
             <ProfileForm
               profile={profile}
               onUpdate={updateProfile}
@@ -166,11 +201,13 @@ export function ProfileView({
 
       {/* Preferências */}
       <section>
-        <h2 className="font-display text-lg font-semibold mb-3">
-          Preferências
-        </h2>
+        <SectionHeader 
+          title="Preferências" 
+          section="preferences" 
+          isCurrentlyEditing={editingSection === 'preferences'} 
+        />
         <Card className="p-4">
-          {isEditing ? (
+          {editingSection === 'preferences' ? (
             <PreferencesSection
               preferences={preferences}
               onUpdate={updatePreferences}
@@ -201,11 +238,13 @@ export function ProfileView({
 
       {/* Metas Globais */}
       <section>
-        <h2 className="font-display text-lg font-semibold mb-3">
-          Metas Globais
-        </h2>
+        <SectionHeader 
+          title="Metas Globais" 
+          section="goals" 
+          isCurrentlyEditing={editingSection === 'goals'} 
+        />
         <Card className="p-4">
-          {isEditing ? (
+          {editingSection === 'goals' ? (
             <GoalsSection
               goals={goals}
               onUpdate={updateGoals}
@@ -317,38 +356,6 @@ export function ProfileView({
           </p>
         </Card>
       </section>
-
-      {/* Fixed Save/Cancel Buttons in Edit Mode */}
-      {isEditing && (
-        <div className="fixed bottom-20 left-0 right-0 px-4 pb-4 bg-gradient-to-t from-background via-background to-transparent pt-8">
-          <div className="flex gap-3">
-            <Button
-              variant="outline"
-              className="flex-1"
-              onClick={handleCancelEdit}
-            >
-              Cancelar
-            </Button>
-            <Button
-              className="flex-1"
-              onClick={handleSave}
-              disabled={isSaving || !hasChanges}
-            >
-              {isSaving ? (
-                <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Salvando...
-                </>
-              ) : (
-                <>
-                  <Save className="h-4 w-4 mr-2" />
-                  Salvar
-                </>
-              )}
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

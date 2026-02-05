@@ -20,7 +20,7 @@ export function Header({ onAddHobby, onAddActivity }: HeaderProps) {
             </div>
             <div>
               <h1 className="font-display text-xl font-bold tracking-tight">
-                Hobby Tracker
+                Track Your Pace
               </h1>
               <p className="text-xs text-muted-foreground hidden sm:block">
                 Acompanhe sua evolução pessoal

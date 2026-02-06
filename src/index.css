@@ -33,9 +33,6 @@
     /* Muted tones */
     --muted: 40 20% 94%;
     --muted-foreground: 20 10% 45%;
-    
-    /* Custom icon color (user customizable) */
-    --custom-icon: 20 10% 45%;
 
     /* Accent: Coral/peach */
     --accent: 12 80% 95%;
@@ -98,9 +95,6 @@
 
     --muted: 20 14% 16%;
     --muted-foreground: 40 10% 60%;
-    
-    /* Custom icon color (user customizable) */
-    --custom-icon: 40 10% 60%;
 
     --accent: 12 40% 20%;
     --accent-foreground: 12 70% 80%;

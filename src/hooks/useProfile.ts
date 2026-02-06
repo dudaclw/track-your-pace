@@ -7,7 +7,6 @@ import {
   defaultProfile,
   defaultPreferences,
   defaultGoals,
-  defaultColors,
 } from '@/types/profile';
 
 const STORAGE_KEY = 'hobby-tracker-profile';
@@ -24,15 +23,7 @@ function loadProfileFromStorage(): ProfileState {
           createdAt: new Date(parsed.profile?.createdAt || Date.now()),
           updatedAt: new Date(parsed.profile?.updatedAt || Date.now()),
         },
-        preferences: { 
-          ...defaultPreferences, 
-          ...parsed.preferences,
-          // Ensure customColors is always defined for backwards compatibility
-          customColors: {
-            ...defaultColors,
-            ...parsed.preferences?.customColors,
-          },
-        },
+        preferences: { ...defaultPreferences, ...parsed.preferences },
         goals: { ...defaultGoals, ...parsed.goals },
       };
     }

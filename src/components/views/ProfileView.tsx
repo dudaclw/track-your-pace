@@ -348,7 +348,7 @@ export function ProfileView({
         </h2>
         <Card className="p-4">
           <p className="text-sm text-muted-foreground">
-            Hobby Tracker ajuda você a acompanhar sua evolução pessoal, 
+            Track Your Pace ajuda você a acompanhar sua evolução pessoal, 
             mantendo consistência nas atividades que importam para você.
           </p>
           <p className="text-xs text-muted-foreground mt-3">

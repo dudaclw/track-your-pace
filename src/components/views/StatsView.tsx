@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Hobby, ActivitySession } from '@/types/hobby';
 import { HobbyIcon } from '@/components/hobby/HobbyIcon';
 import { cn } from '@/lib/utils';
+import { isCompletedSession } from '@/lib/stats';
 
 interface StatsViewProps {
   hobbies: Hobby[];
@@ -35,7 +36,8 @@ export function StatsView({ hobbies, sessions, getStreak }: StatsViewProps) {
   const startDate = new Date();
   startDate.setDate(startDate.getDate() - getPeriodDays());
   
-  const periodSessions = sessions.filter(s => new Date(s.date) >= startDate);
+  const completedSessions = sessions.filter(isCompletedSession);
+  const periodSessions = completedSessions.filter(s => new Date(s.date) >= startDate);
   const totalMinutes = periodSessions.reduce((acc, s) => acc + (s.durationMinutes || 0), 0);
   const totalSessions = periodSessions.length;
   
@@ -53,7 +55,7 @@ export function StatsView({ hobbies, sessions, getStreak }: StatsViewProps) {
   const getActivityLevel = (date: Date) => {
     const d = new Date(date);
     d.setHours(0, 0, 0, 0);
-    const daySessions = sessions.filter(s => {
+    const daySessions = completedSessions.filter(s => {
       const sd = new Date(s.date);
       sd.setHours(0, 0, 0, 0);
       return sd.getTime() === d.getTime();

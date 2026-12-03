@@ -3,6 +3,14 @@ import type { ActivitySession, Hobby } from '@/types/hobby';
 // Limite de segurança para a busca de dias consecutivos.
 const MAX_STREAK_DAYS = 3650;
 
+/**
+ * Regra única de atividade concluída: tem minutos registrados e não está só planejada.
+ * Marcar um dia no Diário cria uma sessão planejada; ela conta quando ganha um tempo.
+ */
+export function isCompletedSession(session: Pick<ActivitySession, 'durationMinutes' | 'isPlanned'>): boolean {
+  return !session.isPlanned && (session.durationMinutes ?? 0) > 0;
+}
+
 /** Chave do dia no fuso local (AAAA-MM-DD), para comparar datas sem horário. */
 export function dayKey(date: Date): string {
   const y = date.getFullYear();
@@ -18,6 +26,7 @@ export function dayKey(date: Date): string {
  * - Com dias de rotina, só faltar num dia da rotina quebra a sequência.
  *   Praticar fora da rotina soma, mas não praticar fora dela não pesa.
  * - Hoje ainda está em andamento: não ter praticado hoje não quebra nada.
+ * - Só contam sessões concluídas (ver isCompletedSession).
  */
 export function calculateStreak(
   hobby: Pick<Hobby, 'id' | 'routineDays'>,
@@ -25,7 +34,9 @@ export function calculateStreak(
   today: Date = new Date(),
 ): number {
   const practicedDays = new Set(
-    sessions.filter((s) => s.hobbyId === hobby.id).map((s) => dayKey(new Date(s.date))),
+    sessions
+      .filter((s) => s.hobbyId === hobby.id && isCompletedSession(s))
+      .map((s) => dayKey(new Date(s.date))),
   );
   if (practicedDays.size === 0) return 0;
 

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Hobby, ActivitySession } from '@/types/hobby';
 import { HobbyIcon } from '@/components/hobby/HobbyIcon';
 import { cn } from '@/lib/utils';
+import { isCompletedSession } from '@/lib/stats';
 
 interface PlanningViewProps {
   hobbies: Hobby[];
@@ -201,7 +202,7 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
 
   const isPlannedOnly = (hobbyId: string, date: Date) => {
     const session = getSessionForDay(hobbyId, date);
-    return session?.isPlanned === true || (session && !session.durationMinutes);
+    return !!session && !isCompletedSession(session);
   };
 
   const isPlannedForDay = (hobby: Hobby, dayOfWeek: number) => {

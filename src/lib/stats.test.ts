@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ActivitySession } from '@/types/hobby';
-import { calculateStreak, dayKey, formatDayDistance, getLastSession } from './stats';
+import { calculateStreak, dayKey, formatDayDistance, getLastSession, isCompletedSession } from './stats';
 
 // Quinta-feira, 3 de dezembro de 2026.
 const TODAY = new Date(2026, 11, 3, 15, 0);
@@ -27,6 +27,19 @@ describe('dayKey', () => {
   });
 });
 
+describe('isCompletedSession', () => {
+  it('conclui só com minutos registrados', () => {
+    expect(isCompletedSession({ durationMinutes: 20 })).toBe(true);
+    expect(isCompletedSession({ durationMinutes: 0 })).toBe(false);
+    expect(isCompletedSession({})).toBe(false);
+  });
+
+  it('sessão marcada como planejada não conta', () => {
+    expect(isCompletedSession({ isPlanned: true })).toBe(false);
+    expect(isCompletedSession({ isPlanned: true, durationMinutes: 20 })).toBe(false);
+  });
+});
+
 describe('calculateStreak sem dias de rotina', () => {
   it('é zero sem sessões', () => {
     expect(calculateStreak(daily, [], TODAY)).toBe(0);
@@ -50,6 +63,15 @@ describe('calculateStreak sem dias de rotina', () => {
   it('conta várias sessões no mesmo dia como um dia só', () => {
     const sessions = [session('2026-12-02'), session('2026-12-02'), session('2026-12-03')];
     expect(calculateStreak(daily, sessions, TODAY)).toBe(2);
+  });
+
+  it('não conta dias só planejados', () => {
+    const sessions = [
+      session('2026-12-01'),
+      session('2026-12-02', { isPlanned: true, durationMinutes: undefined }),
+      session('2026-12-03'),
+    ];
+    expect(calculateStreak(daily, sessions, TODAY)).toBe(1);
   });
 
   it('ignora sessões de outros hobbies', () => {

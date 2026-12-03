@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Hobby, ActivitySession } from '@/types/hobby';
 import { HobbyIcon } from '@/components/hobby/HobbyIcon';
 import { cn } from '@/lib/utils';
-import { formatDayDistance, getLastSession } from '@/lib/stats';
+import { formatDayDistance, getLastSession, isCompletedSession } from '@/lib/stats';
 
 interface TodayViewProps {
   hobbies: Hobby[];
@@ -31,9 +31,9 @@ export function TodayView({ hobbies, sessions, onLogActivity, onViewHobby, getSt
     return sessions.some(s => {
       const sessionDate = new Date(s.date);
       sessionDate.setHours(0, 0, 0, 0);
-      return s.hobbyId === hobbyId && 
-             sessionDate.getTime() === today.getTime() && 
-             s.durationMinutes && s.durationMinutes > 0;
+      return s.hobbyId === hobbyId &&
+             sessionDate.getTime() === today.getTime() &&
+             isCompletedSession(s);
     });
   };
 
@@ -42,9 +42,9 @@ export function TodayView({ hobbies, sessions, onLogActivity, onViewHobby, getSt
     return sessions.some(s => {
       const sessionDate = new Date(s.date);
       sessionDate.setHours(0, 0, 0, 0);
-      return s.hobbyId === hobbyId && 
-             sessionDate.getTime() === today.getTime() && 
-             (!s.durationMinutes || s.durationMinutes === 0);
+      return s.hobbyId === hobbyId &&
+             sessionDate.getTime() === today.getTime() &&
+             !isCompletedSession(s);
     });
   };
 
@@ -72,7 +72,7 @@ export function TodayView({ hobbies, sessions, onLogActivity, onViewHobby, getSt
     : 0;
 
   // Last activity
-  const lastSession = getLastSession(sessions);
+  const lastSession = getLastSession(sessions.filter(isCompletedSession));
 
   const lastSessionHobby = lastSession 
     ? hobbies.find(h => h.id === lastSession.hobbyId)

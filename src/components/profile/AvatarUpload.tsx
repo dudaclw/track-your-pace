@@ -11,6 +11,42 @@ interface AvatarUploadProps {
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+// A foto fica no localStorage (cerca de 5MB no total), então é reduzida antes de salvar.
+const AVATAR_SIZE = 256;
+
+/** Recorta a imagem no centro, em quadrado, e devolve um JPEG de lado `size` em data URL. */
+function resizeImage(file: File, size: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return reject(new Error('Canvas indisponível'));
+      ctx.drawImage(
+        img,
+        (img.naturalWidth - side) / 2,
+        (img.naturalHeight - side) / 2,
+        side,
+        side,
+        0,
+        0,
+        size,
+        size,
+      );
+      resolve(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Imagem inválida'));
+    };
+    img.src = url;
+  });
+}
 
 export function AvatarUpload({ currentAvatar, displayName, onAvatarChange }: AvatarUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -35,13 +71,12 @@ export function AvatarUpload({ currentAvatar, displayName, onAvatarChange }: Ava
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const result = event.target?.result as string;
-      setPreview(result);
-      onAvatarChange(result);
-    };
-    reader.readAsDataURL(file);
+    resizeImage(file, AVATAR_SIZE)
+      .then((dataUrl) => {
+        setPreview(dataUrl);
+        onAvatarChange(dataUrl);
+      })
+      .catch(() => setError('Não foi possível ler a imagem. Tente outra foto.'));
   };
 
   const handleClick = () => {

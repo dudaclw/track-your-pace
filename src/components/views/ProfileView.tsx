@@ -109,7 +109,7 @@ export function ProfileView({
       setInitialState(null);
       setHasChanges(false);
     } else {
-      toast.error('Erro ao salvar alterações');
+      toast.error('Não foi possível salvar. O armazenamento do navegador pode estar cheio.');
     }
   }, [saveProfile]);
 

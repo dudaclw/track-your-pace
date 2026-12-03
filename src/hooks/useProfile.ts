@@ -37,12 +37,10 @@ function loadProfileFromStorage(): ProfileState {
   };
 }
 
+// Lança erro se o navegador recusar (por exemplo, cota do armazenamento cheia),
+// para que quem chama possa avisar a pessoa em vez de perder os dados em silêncio.
 function saveProfileToStorage(state: ProfileState): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (error) {
-    console.error('Failed to save profile to storage:', error);
-  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
 export function useProfile() {
@@ -120,8 +118,8 @@ export function useProfile() {
       saveProfileToStorage(state);
       setIsSaving(false);
       return true;
-    } catch {
-      setError('Erro ao salvar perfil');
+    } catch (err) {
+      console.error('Failed to save profile to storage:', err);
       setIsSaving(false);
       return false;
     }

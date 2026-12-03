@@ -1,5 +1,6 @@
 import { Target, Zap } from 'lucide-react';
 import { UserGoals } from '@/types/profile';
+import { plural } from '@/lib/utils';
 
 interface GoalsDisplayProps {
   goals: UserGoals;
@@ -36,7 +37,7 @@ export function GoalsDisplay({ goals }: GoalsDisplayProps) {
           <div>
             <p className="text-sm font-medium">Meta semanal de sessões</p>
             <p className="text-sm text-muted-foreground">
-              {goals.weeklySessionsGoal} sessões
+              {plural(goals.weeklySessionsGoal, 'sessão', 'sessões')}
             </p>
           </div>
         </div>

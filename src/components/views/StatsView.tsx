@@ -3,7 +3,7 @@ import { Clock, Target, Flame, TrendingUp } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Hobby, ActivitySession } from '@/types/hobby';
 import { HobbyIcon } from '@/components/hobby/HobbyIcon';
-import { cn } from '@/lib/utils';
+import { cn, plural } from '@/lib/utils';
 import { isCompletedSession } from '@/lib/stats';
 
 interface StatsViewProps {
@@ -129,7 +129,7 @@ export function StatsView({ hobbies, sessions, getStreak }: StatsViewProps) {
             <span className="text-xs font-medium">Maior Streak</span>
           </div>
           <p className="text-2xl font-bold">{maxStreak}</p>
-          <p className="text-xs text-muted-foreground">dias seguidos</p>
+          <p className="text-xs text-muted-foreground">{maxStreak === 1 ? 'dia seguido' : 'dias seguidos'}</p>
         </Card>
         <Card className="p-4">
           <div className="flex items-center gap-2 text-muted-foreground mb-1">
@@ -207,7 +207,7 @@ export function StatsView({ hobbies, sessions, getStreak }: StatsViewProps) {
                     <div className="flex items-center gap-3 text-xs text-muted-foreground">
                       <span>{formatTime(minutes)}</span>
                       <span>•</span>
-                      <span>{sessions} sessões</span>
+                      <span>{plural(sessions, 'sessão', 'sessões')}</span>
                       {streak > 0 && (
                         <>
                           <span>•</span>

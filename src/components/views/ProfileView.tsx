@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Hobby } from '@/types/hobby';
 import { HobbyIcon } from '@/components/hobby/HobbyIcon';
-import { cn } from '@/lib/utils';
+import { cn, plural } from '@/lib/utils';
 import { useTheme } from '@/hooks/useTheme';
 import { useProfile } from '@/hooks/useProfile';
 import { ProfileForm } from '@/components/profile/ProfileForm';
@@ -288,7 +288,7 @@ export function ProfileView({
         ) : (
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground mb-2">
-              {hobbies.length} hobbies • {activeCount} ativos
+              {plural(hobbies.length, 'hobby', 'hobbies')} • {plural(activeCount, 'ativo', 'ativos')}
             </p>
             {hobbies.map(hobby => (
               <Card key={hobby.id} className="p-4">

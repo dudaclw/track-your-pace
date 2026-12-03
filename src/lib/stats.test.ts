@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ActivitySession } from '@/types/hobby';
+import { plural } from '@/lib/utils';
 import { calculateStreak, dayKey, formatDayDistance, getLastSession, isCompletedSession } from './stats';
 
 // Quinta-feira, 3 de dezembro de 2026.
@@ -143,5 +144,13 @@ describe('formatDayDistance', () => {
   it('trata datas futuras', () => {
     expect(formatDayDistance(new Date(2026, 11, 4), TODAY)).toBe('amanhã');
     expect(formatDayDistance(new Date(2026, 11, 6), TODAY)).toBe('em 3 dias');
+  });
+});
+
+describe('plural', () => {
+  it('usa o singular só para 1', () => {
+    expect(plural(1, 'dia', 'dias')).toBe('1 dia');
+    expect(plural(0, 'dia', 'dias')).toBe('0 dias');
+    expect(plural(2, 'sessão', 'sessões')).toBe('2 sessões');
   });
 });

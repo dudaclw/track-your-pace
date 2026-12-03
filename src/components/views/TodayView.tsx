@@ -5,7 +5,7 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Hobby, ActivitySession } from '@/types/hobby';
 import { HobbyIcon } from '@/components/hobby/HobbyIcon';
-import { cn } from '@/lib/utils';
+import { cn, plural } from '@/lib/utils';
 import { formatDayDistance, getLastSession, isCompletedSession } from '@/lib/stats';
 
 interface TodayViewProps {
@@ -148,7 +148,7 @@ export function TodayView({ hobbies, sessions, onLogActivity, onViewHobby, getSt
             <span className="text-xs font-medium">Streak</span>
           </div>
           {maxStreak > 0 ? (
-            <p className="text-2xl font-bold">{maxStreak} dias</p>
+            <p className="text-2xl font-bold">{plural(maxStreak, 'dia', 'dias')}</p>
           ) : (
             <div>
               <p className="text-lg font-semibold text-muted-foreground">0 dias</p>

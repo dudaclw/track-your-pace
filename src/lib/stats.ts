@@ -66,3 +66,17 @@ export function getLastSession(sessions: ActivitySession[]): ActivitySession | n
   }
   return latest;
 }
+
+/** Distância em dias de calendário até hoje: "hoje", "ontem", "há N dias" ou "amanhã"/"em N dias". */
+export function formatDayDistance(date: Date, today: Date = new Date()): string {
+  const day = new Date(date);
+  day.setHours(0, 0, 0, 0);
+  const base = new Date(today);
+  base.setHours(0, 0, 0, 0);
+  const days = Math.round((base.getTime() - day.getTime()) / 86_400_000);
+
+  if (days === 0) return 'hoje';
+  if (days === 1) return 'ontem';
+  if (days === -1) return 'amanhã';
+  return days > 0 ? `há ${days} dias` : `em ${-days} dias`;
+}

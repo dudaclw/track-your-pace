@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ActivitySession } from '@/types/hobby';
-import { calculateStreak, dayKey, getLastSession } from './stats';
+import { calculateStreak, dayKey, formatDayDistance, getLastSession } from './stats';
 
 // Quinta-feira, 3 de dezembro de 2026.
 const TODAY = new Date(2026, 11, 3, 15, 0);
@@ -104,5 +104,22 @@ describe('getLastSession', () => {
     const ids = list.map((s) => s.id);
     getLastSession(list);
     expect(list.map((s) => s.id)).toEqual(ids);
+  });
+});
+
+describe('formatDayDistance', () => {
+  it('compara dias de calendário, não horas', () => {
+    expect(formatDayDistance(new Date(2026, 11, 3, 0, 0), TODAY)).toBe('hoje');
+    expect(formatDayDistance(new Date(2026, 11, 2, 23, 59), TODAY)).toBe('ontem');
+    expect(formatDayDistance(new Date(2026, 10, 30), TODAY)).toBe('há 3 dias');
+  });
+
+  it('atravessa a mudança de horário de verão', () => {
+    expect(formatDayDistance(new Date(2026, 2, 1), new Date(2026, 2, 31))).toBe('há 30 dias');
+  });
+
+  it('trata datas futuras', () => {
+    expect(formatDayDistance(new Date(2026, 11, 4), TODAY)).toBe('amanhã');
+    expect(formatDayDistance(new Date(2026, 11, 6), TODAY)).toBe('em 3 dias');
   });
 });

@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Hobby, ActivitySession } from '@/types/hobby';
 import { HobbyIcon } from '@/components/hobby/HobbyIcon';
 import { cn } from '@/lib/utils';
+import { formatDayDistance, getLastSession } from '@/lib/stats';
 
 interface TodayViewProps {
   hobbies: Hobby[];
@@ -71,9 +72,7 @@ export function TodayView({ hobbies, sessions, onLogActivity, onViewHobby, getSt
     : 0;
 
   // Last activity
-  const lastSession = sessions.length > 0
-    ? sessions.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0]
-    : null;
+  const lastSession = getLastSession(sessions);
 
   const lastSessionHobby = lastSession 
     ? hobbies.find(h => h.id === lastSession.hobbyId)
@@ -138,7 +137,7 @@ export function TodayView({ hobbies, sessions, onLogActivity, onViewHobby, getSt
             <div>
               <p className="text-lg font-semibold text-muted-foreground">0min</p>
               <p className="text-xs text-muted-foreground/70">
-                Registre sua primeira atividade
+                {sessions.length === 0 ? 'Registre sua primeira atividade' : 'Nada registrado hoje ainda'}
               </p>
             </div>
           )}
@@ -283,7 +282,7 @@ export function TodayView({ hobbies, sessions, onLogActivity, onViewHobby, getSt
               <div className="flex-1 min-w-0">
                 <p className="font-medium truncate">{lastSessionHobby.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {lastSession.durationMinutes ? `${lastSession.durationMinutes}min • ` : ''}{formatRelativeTime(new Date(lastSession.createdAt))}
+                  {lastSession.durationMinutes ? `${lastSession.durationMinutes}min • ` : ''}{formatDayDistance(new Date(lastSession.date))}
                 </p>
               </div>
               <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -323,18 +322,4 @@ export function TodayView({ hobbies, sessions, onLogActivity, onViewHobby, getSt
       </Button>
     </div>
   );
-}
-
-function formatRelativeTime(date: Date): string {
-  const now = new Date();
-  const diff = now.getTime() - date.getTime();
-  const minutes = Math.floor(diff / 60000);
-  const hours = Math.floor(diff / 3600000);
-  const days = Math.floor(diff / 86400000);
-
-  if (minutes < 1) return 'agora';
-  if (minutes < 60) return `${minutes}min atrás`;
-  if (hours < 24) return `${hours}h atrás`;
-  if (days === 1) return 'ontem';
-  return `${days} dias atrás`;
 }

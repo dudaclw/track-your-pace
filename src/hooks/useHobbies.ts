@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Hobby, ActivitySession } from '@/types/hobby';
+import { calculateStreak } from '@/lib/stats';
 
 const HOBBIES_KEY = 'hobby-tracker-hobbies';
 const SESSIONS_KEY = 'hobby-tracker-sessions';
@@ -113,35 +114,7 @@ export function useHobbies() {
 
   const getStreak = (hobbyId: string) => {
     const hobby = hobbies.find((h) => h.id === hobbyId);
-    if (!hobby) return 0;
-
-    const sortedSessions = sessions
-      .filter((s) => s.hobbyId === hobbyId)
-      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
-    if (sortedSessions.length === 0) return 0;
-
-    let streak = 0;
-    let currentDate = new Date();
-    currentDate.setHours(0, 0, 0, 0);
-
-    for (let i = 0; i < 365; i++) {
-      const hasSession = sortedSessions.some((s) => {
-        const sessionDate = new Date(s.date);
-        sessionDate.setHours(0, 0, 0, 0);
-        return sessionDate.getTime() === currentDate.getTime();
-      });
-
-      if (hasSession) {
-        streak++;
-      } else if (i > 0) {
-        break;
-      }
-
-      currentDate.setDate(currentDate.getDate() - 1);
-    }
-
-    return streak;
+    return hobby ? calculateStreak(hobby, sessions) : 0;
   };
 
   const getTotalStats = (days: number = 7) => {

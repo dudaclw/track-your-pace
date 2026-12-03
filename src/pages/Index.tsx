@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useHobbies } from '@/hooks/useHobbies';
 import { Hobby } from '@/types/hobby';
 import { BottomNavigation, TabId } from '@/components/layout/BottomNavigation';
@@ -30,16 +30,8 @@ const Index = () => {
   const [activeTab, setActiveTab] = useState<TabId>('resumo');
   const [hobbyFormOpen, setHobbyFormOpen] = useState(false);
   const [editingHobby, setEditingHobby] = useState<Hobby | null>(null);
-  const [selectedHobbyId, setSelectedHobbyId] = useState<string | null>(null);
   const [sessionEditOpen, setSessionEditOpen] = useState(false);
   const [editingSession, setEditingSession] = useState<{ id: string; hobbyId: string; date: Date } | null>(null);
-
-  // Reset selected hobby when switching tabs
-  useEffect(() => {
-    if (activeTab === 'diario') {
-      setSelectedHobbyId(null);
-    }
-  }, [activeTab]);
 
   const handleSaveHobby = (hobbyData: Omit<Hobby, 'id' | 'createdAt'>) => {
     if (editingHobby) {
@@ -83,22 +75,8 @@ const Index = () => {
     }
   };
 
-  const handleLogActivity = (hobbyId?: string) => {
-    setSelectedHobbyId(hobbyId || null);
+  const handleLogActivity = () => {
     setActiveTab('diario');
-  };
-
-  const handleSaveActivity = (activityData: Parameters<typeof addSession>[0]) => {
-    addSession(activityData);
-    const hobby = hobbies.find((h) => h.id === activityData.hobbyId);
-    toast({
-      title: 'Atividade registrada! 🎉',
-      description: hobby
-        ? `${activityData.durationMinutes}min de "${hobby.name}"`
-        : 'Sessão registrada.',
-    });
-    setSelectedHobbyId(null);
-    setActiveTab('resumo');
   };
 
   const handleToggleDay = (hobbyId: string, date: Date, completed: boolean) => {
@@ -139,8 +117,7 @@ const Index = () => {
     setEditingSession(null);
   };
 
-  const handleViewHobby = (hobbyId: string) => {
-    // Navigate to hobby detail or stats
+  const handleViewHobby = () => {
     setActiveTab('historico');
   };
 

@@ -12,6 +12,8 @@ type ToasterToast = ToastProps & {
   action?: ToastActionElement;
 };
 
+// Usado só como tipo (ActionType), padrão do shadcn/ui.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const actionTypes = {
   ADD_TOAST: "ADD_TOAST",
   UPDATE_TOAST: "UPDATE_TOAST",

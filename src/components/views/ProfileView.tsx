@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Plus, Edit2, Trash2, ToggleLeft, ToggleRight, Moon, Sun, Save, Loader2, Pencil, X, Check } from 'lucide-react';
+import { Plus, Edit2, Trash2, ToggleLeft, ToggleRight, Moon, Sun, Loader2, Pencil, X, Check } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';

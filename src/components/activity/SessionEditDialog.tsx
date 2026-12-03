@@ -105,6 +105,7 @@ export function SessionEditDialog({
                   size="icon"
                   className="h-10 w-10 rounded-full"
                   onClick={() => setDuration(prev => Math.max(5, prev - 5))}
+                  aria-label="Diminuir 5 minutos"
                 >
                   <Minus className="h-4 w-4" />
                 </Button>
@@ -120,6 +121,7 @@ export function SessionEditDialog({
                   size="icon"
                   className="h-10 w-10 rounded-full"
                   onClick={() => setDuration(prev => Math.min(240, prev + 5))}
+                  aria-label="Aumentar 5 minutos"
                 >
                   <Plus className="h-4 w-4" />
                 </Button>

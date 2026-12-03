@@ -70,6 +70,19 @@ export const hobbyTypeIcons: Record<HobbyType, string> = {
   other: '✨',
 };
 
+export const hobbyColorNames: Record<string, string> = {
+  '#F97316': 'laranja',
+  '#EF4444': 'vermelho',
+  '#EC4899': 'rosa',
+  '#8B5CF6': 'violeta',
+  '#3B82F6': 'azul',
+  '#06B6D4': 'ciano',
+  '#10B981': 'verde-esmeralda',
+  '#84CC16': 'verde-limão',
+  '#FBBF24': 'âmbar',
+  '#F472B6': 'rosa-claro',
+};
+
 export const hobbyColors = [
   '#F97316', // orange
   '#EF4444', // red

@@ -86,6 +86,8 @@ export function IconPicker({ open, onOpenChange, selectedIcon, onSelectIcon }: I
                   key={`${emoji}-${index}`}
                   type="button"
                   onClick={() => handleSelectIcon(emoji)}
+                  aria-label={`Usar ${emoji} como ícone`}
+                  aria-pressed={selectedIcon === emoji}
                   className={cn(
                     'h-9 w-9 flex items-center justify-center text-xl rounded-md transition-colors',
                     'hover:bg-accent',

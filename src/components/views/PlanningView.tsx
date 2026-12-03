@@ -119,8 +119,12 @@ function DayCell({
 
   const longPressHandlers = useLongPress(handleLongPress, handleClick, { isDisabled: future });
 
+  const status = hasTime ? 'concluído' : plannedOnly ? 'planejado' : routinePlanned ? 'dia da rotina' : 'sem registro';
+  const label = `${hobby.name}, ${day.getDate()}/${day.getMonth() + 1}: ${status}`;
+
   return (
     <button
+      aria-label={label}
       {...longPressHandlers}
       onContextMenu={(e) => {
         e.preventDefault();
@@ -256,6 +260,7 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
             setWeekOffset(prev => prev - 1);
             setSelectedDayIndex(null);
           }}
+          aria-label="Semana anterior"
         >
           <ChevronLeft className="h-5 w-5" />
         </Button>
@@ -267,6 +272,7 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
             setWeekOffset(prev => prev + 1);
             setSelectedDayIndex(null);
           }}
+          aria-label="Próxima semana"
         >
           <ChevronRight className="h-5 w-5" />
         </Button>
@@ -308,6 +314,7 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
               size="icon"
               className="h-8 w-8"
               onClick={() => navigateDay('prev')}
+              aria-label="Dia anterior"
             >
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -323,6 +330,7 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
                 size="icon"
                 className="h-8 w-8"
                 onClick={() => navigateDay('next')}
+                aria-label="Próximo dia"
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>
@@ -331,6 +339,7 @@ export function PlanningView({ hobbies, sessions, onToggleDay, onEditSession, on
                 size="icon"
                 className="h-8 w-8"
                 onClick={() => setSelectedDayIndex(null)}
+                aria-label="Fechar dia"
               >
                 <X className="h-4 w-4" />
               </Button>

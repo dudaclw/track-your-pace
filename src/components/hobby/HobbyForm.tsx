@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Hobby, HobbyType, Priority, hobbyTypeLabels, priorityLabels, hobbyTypeIcons, hobbyColors } from '@/types/hobby';
+import { Hobby, HobbyType, Priority, hobbyTypeLabels, priorityLabels, hobbyTypeIcons, hobbyColors, hobbyColorNames } from '@/types/hobby';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import {
@@ -120,6 +120,7 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
               <button
                 type="button"
                 onClick={() => setIconPickerOpen(true)}
+                aria-label={icon ? `Ícone escolhido: ${icon}. Trocar ícone` : 'Escolher ícone'}
                 className="h-11 w-16 rounded-md border border-input bg-background flex items-center justify-center text-lg hover:bg-accent transition-colors"
               >
                 {icon || <span className="text-muted-foreground text-sm">+</span>}
@@ -176,6 +177,8 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
                   key={color}
                   type="button"
                   onClick={() => setSelectedColor(color)}
+                  aria-label={`Cor ${hobbyColorNames[color] ?? color}`}
+                  aria-pressed={selectedColor === color}
                   className={`h-8 w-8 rounded-full transition-all duration-200 ${
                     selectedColor === color
                       ? 'ring-2 ring-foreground ring-offset-2 ring-offset-background scale-110'
@@ -197,6 +200,7 @@ export function HobbyForm({ open, onOpenChange, hobby, onSave }: HobbyFormProps)
                   key={day.value}
                   type="button"
                   onClick={() => toggleDay(day.value)}
+                  aria-pressed={routineDays.includes(day.value)}
                   className={cn(
                     'h-10 w-10 rounded-full text-sm font-medium transition-all duration-200 border-2',
                     routineDays.includes(day.value)

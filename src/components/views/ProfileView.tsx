@@ -146,6 +146,7 @@ export function ProfileView({
           size="icon"
           onClick={() => handleEnterEditMode(section)}
           className="h-8 w-8"
+          aria-label={`Editar ${title}`}
         >
           <Pencil className="h-4 w-4" />
         </Button>
@@ -156,6 +157,7 @@ export function ProfileView({
             size="icon"
             onClick={handleCancelEdit}
             className="h-8 w-8"
+            aria-label="Cancelar edição"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -165,6 +167,7 @@ export function ProfileView({
             onClick={handleSave}
             disabled={isSaving || !hasChanges}
             className="h-8 w-8 text-success"
+            aria-label="Salvar alterações"
           >
             {isSaving ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -228,9 +231,10 @@ export function ProfileView({
                 <span className="font-medium text-sm">Tema Escuro</span>
               </div>
             </div>
-            <Switch 
-              checked={theme === 'dark'} 
+            <Switch
+              checked={theme === 'dark'}
               onCheckedChange={toggleTheme}
+              aria-label="Tema escuro"
             />
           </div>
         </Card>
@@ -310,6 +314,8 @@ export function ProfileView({
                       size="icon"
                       className="h-8 w-8"
                       onClick={() => onToggleActive(hobby.id)}
+                      aria-label={hobby.isActive ? `Desativar ${hobby.name}` : `Ativar ${hobby.name}`}
+                      aria-pressed={hobby.isActive}
                     >
                       {hobby.isActive ? (
                         <ToggleRight className="h-4 w-4 text-primary" />
@@ -322,6 +328,7 @@ export function ProfileView({
                       size="icon"
                       className="h-8 w-8"
                       onClick={() => onEditHobby(hobby)}
+                      aria-label={`Editar ${hobby.name}`}
                     >
                       <Edit2 className="h-4 w-4" />
                     </Button>
@@ -330,6 +337,7 @@ export function ProfileView({
                       size="icon"
                       className="h-8 w-8 text-destructive"
                       onClick={() => onDeleteHobby(hobby.id)}
+                      aria-label={`Excluir ${hobby.name}`}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>

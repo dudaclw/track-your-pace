@@ -43,6 +43,7 @@ export function MobileHeader({ title, subtitle }: MobileHeaderProps) {
             size="icon"
             onClick={toggleTheme}
             className="h-10 w-10 rounded-full"
+            aria-label={theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'}
           >
             {theme === 'light' ? (
               <Moon className="h-5 w-5" />
